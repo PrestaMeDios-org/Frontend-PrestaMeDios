@@ -14,6 +14,7 @@ Aplicación web del sistema de préstamos de equipamiento y reservas de espacios
 
 1. [Requisitos previos](#requisitos-previos)
 2. [Instalación y puesta en marcha](#instalación-y-puesta-en-marcha)
+   - [Imagen de producción](#imagen-de-producción)
 3. [Variables de entorno](#variables-de-entorno)
 4. [Scripts](#scripts)
 5. [Arquitectura y estructura](#arquitectura-y-estructura)
@@ -40,6 +41,23 @@ npm run dev                    # http://localhost:8443
 ```
 
 El servidor de desarrollo escucha en el puerto **8443**, que es el origen permitido por defecto en el CORS del backend.
+
+### Imagen de producción
+
+`Dockerfile` compila la app y la sirve con nginx (SPEC-11, Fase A). nginx también reenvía `/api/` y `/health` a la API, así que en producción el frontend y la API comparten el dominio y no hace falta CORS.
+
+```bash
+docker build -t prestamedios-web .
+# Con la API del compose del backend levantada:
+docker run --rm -p 8090:80 --network backend-prestamedios_default -e API_UPSTREAM=api:8000 prestamedios-web
+```
+
+- `VITE_API_URL` es un argumento de build y va **vacío** por defecto: la app llama a `/api/v1/…` en el mismo origen. La misma imagen sirve para cualquier dominio.
+- `API_UPSTREAM` (al correr) es la dirección de la API vista desde nginx; por defecto `api:8000`.
+- `index.html` se sirve sin caché y `assets/` con caché larga, así una versión nueva se ve al recargar.
+- La configuración está en `nginx.conf` (plantilla: nginx reemplaza `${API_UPSTREAM}` al arrancar).
+
+Para desarrollar se sigue usando `npm run dev`.
 
 ---
 
@@ -103,7 +121,7 @@ src/
 | `auth` | Login, registro, sesión persistente en la pestaña y cambio obligatorio de contraseña |
 | `users` | Mi perfil; bandeja de aprobación, directorio, alta y edición de cuentas |
 | `config` | Panel de parámetros con control de versión e historial |
-| `inventory` | Conectado a la API: catálogo con búsqueda y filtros; para administradores, tabla de stock ordenable (`/admin-stock`) con unidades, estados (mantenimiento, baja), alta, edición y baja lógica. Estudiantes y docentes reciben una vista reducida. Ficha del equipo (`EquipmentDetailModal`) para todos los roles, con un mini-calendario de unidades libres por día (`GET …/equipamiento/{id}/disponibilidad`, un pedido por mes, ventana de 62 días, orientativo). Botón "Agregar al pedido": `CatalogPage` recibe `onAddToCart?: (eq: Equipment) => void` y sólo lo muestra a estudiantes y docentes; `inventory` no importa nada de `loans` y el cableado con el carrito está en `App.tsx` (SPEC-04 D-12). Pendiente (Fase C): historial por unidad y aviso de reservas afectadas |
+| `inventory` | Conectado a la API: catálogo con búsqueda y filtros; para administradores, tabla de stock ordenable (`/admin-stock`) con unidades, estados (mantenimiento, baja), alta, edición y baja lógica. Estudiantes y docentes reciben una vista reducida. Ficha del equipo (`EquipmentDetailModal`) para todos los roles, con un mini-calendario de unidades libres por día (`GET …/equipamiento/{id}/disponibilidad`, un pedido por mes, ventana de 62 días, orientativo). Botón "Agregar al pedido": `CatalogPage` recibe `onAddToCart?: (eq: Equipment) => void` y sólo lo muestra a estudiantes y docentes; `inventory` no importa nada de `loans` y el cableado con el carrito está en `App.tsx` (SPEC-04 D-12). En Control de Stock, cada unidad tiene un botón "Historial" (quién la pidió y cuándo, con "Cargar más") y, al pasar una unidad a mantenimiento o baja con reservas aprobadas futuras, aparece un aviso persistente con las órdenes a resolver (SPEC-04 Fase C, PRE-12, PRE-17) |
 | `spaces` | Calendario conectado a la API: reservas propias, aprobación y bloqueos |
 | `notifications` | Pantalla "Novedades" (`news`) conectada a la API: comunicados de la sede más los globales, con paginación; los administradores publican, editan, archivan y reactivan (el Superadministrador elige sede o "Global"). Pestaña con la información del laboratorio y el horario leído de los parámetros globales. Fechas siempre en la zona del laboratorio. Pendiente (Fase B): la campanita real |
 | `loans` | Pendiente |
