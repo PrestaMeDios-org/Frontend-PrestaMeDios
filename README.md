@@ -108,7 +108,7 @@ src/
     ├── config/                 # panel de parámetros globales (GLO-03)
     ├── inventory/              # catálogo y control de stock (PRE-01, PRE-02, PRE-12, PRE-14, PRE-19)
     ├── spaces/                 # calendario y reservas de espacios (RES-01…RES-05)
-    ├── notifications/          # Novedades: comunicados y portal (NOV-01, NOV-02); campanita (NOV-04, pendiente)
+    ├── notifications/          # Novedades: comunicados, portada y portal (NOV-01, NOV-02); campanita (NOV-04)
     └── loans/                  # préstamos (pendiente)
         ├── components/
         ├── pages/
@@ -123,7 +123,7 @@ src/
 | `config` | Panel de parámetros con control de versión e historial |
 | `inventory` | Conectado a la API: catálogo con búsqueda y filtros; para administradores, tabla de stock ordenable (`/admin-stock`) con unidades, estados (mantenimiento, baja), alta, edición y baja lógica. Estudiantes y docentes reciben una vista reducida. Ficha del equipo (`EquipmentDetailModal`) para todos los roles, con un mini-calendario de unidades libres por día (`GET …/equipamiento/{id}/disponibilidad`, un pedido por mes, ventana de 62 días, orientativo). Botón "Agregar al pedido": `CatalogPage` recibe `onAddToCart?: (eq: Equipment) => void` y sólo lo muestra a estudiantes y docentes; `inventory` no importa nada de `loans` y el cableado con el carrito está en `App.tsx` (SPEC-04 D-12). En Control de Stock, cada unidad tiene un botón "Historial" (quién la pidió y cuándo, con "Cargar más") y, al pasar una unidad a mantenimiento o baja con reservas aprobadas futuras, aparece un aviso persistente con las órdenes a resolver (SPEC-04 Fase C, PRE-12, PRE-17) |
 | `spaces` | Calendario conectado a la API: reservas propias, aprobación y bloqueos |
-| `notifications` | Pantalla "Novedades" (`news`) conectada a la API: comunicados de la sede más los globales, con paginación; los administradores publican, editan, archivan y reactivan (el Superadministrador elige sede o "Global"). Pestaña con la información del laboratorio y el horario leído de los parámetros globales. Fechas siempre en la zona del laboratorio. Pendiente (Fase B): la campanita real |
+| `notifications` | Pantalla "Novedades" (`news`) conectada a la API: comunicados de la sede más los globales, con paginación; los administradores publican, editan, archivan y reactivan (el Superadministrador elige sede o "Global"). Pestaña con la información del laboratorio y el horario leído de los parámetros globales. Fechas siempre en la zona del laboratorio. Cada comunicado puede tener portada (un color o una foto). **Campanita** en la barra superior (`NotificationBell`): número de no leídas que se actualiza cada 60 s (en pausa con la pestaña oculta), panel con las últimas 20, las críticas arriba y destacadas (se marcan al tocarlas) y "Marcar todas como leídas". La lógica de la consulta periódica está en `services/sondeo.ts` |
 | `loans` | Pendiente |
 
 ---
