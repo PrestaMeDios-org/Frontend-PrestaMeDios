@@ -1,6 +1,8 @@
 import type {
   AjusteHorario,
   Asignacion,
+  CambioLinea,
+  DetalleEstadoUpdateDTO,
   DetallePrestamoDTO,
   LineaOrden,
   LineaUnidadesLibres,
@@ -39,6 +41,10 @@ export function toLineaOrden(dto: DetallePrestamoDTO): LineaOrden {
     retiro: new Date(dto.retiro_pactado),
     devolucion: new Date(dto.devolucion_pactada),
     finOcupacion: new Date(dto.fin_ocupacion),
+    entregadoEn: dto.entregado_en ? new Date(dto.entregado_en) : null,
+    devueltoEn: dto.devuelto_en ? new Date(dto.devuelto_en) : null,
+    observacionDevolucion: dto.observacion_devolucion ?? null,
+    motivoCancelacion: dto.motivo_cancelacion ?? null,
   }
 }
 
@@ -121,6 +127,27 @@ export function toAprobarDTO(
     dto.nueva_devolucion = ajuste.devolucion.toISOString()
   }
   return dto
+}
+
+/**
+ * Mostrador: entregar, recibir la devolución o cancelar una línea. El backend rechaza
+ * campos que no corresponden al estado (422), así que sólo se mandan los que van. La
+ * observación vacía y `a_mantenimiento: false` se omiten.
+ */
+export function toDetalleEstadoDTO(cambio: CambioLinea): DetalleEstadoUpdateDTO {
+  switch (cambio.tipo) {
+    case "entregar":
+      return { estado: "entregado" }
+    case "devolver": {
+      const dto: Extract<DetalleEstadoUpdateDTO, { estado: "devuelto" }> = { estado: "devuelto" }
+      const observacion = cambio.observacion?.trim()
+      if (observacion) dto.observacion = observacion
+      if (cambio.aMantenimiento) dto.a_mantenimiento = true
+      return dto
+    }
+    case "cancelar":
+      return { estado: "cancelado", motivo: cambio.motivo.trim() }
+  }
 }
 
 /** Rechazar o cancelar. El motivo vacío no se envía (el backend respondería 422 de forma). */

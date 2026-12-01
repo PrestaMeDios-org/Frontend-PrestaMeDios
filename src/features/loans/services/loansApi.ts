@@ -8,6 +8,7 @@ import { type ApiInit, apiRequest } from "../../../lib/api"
 import type {
   AjusteHorario,
   Asignacion,
+  CambioLinea,
   FiltrosBandeja,
   FiltrosMisOrdenes,
   LineaUnidadesLibres,
@@ -21,6 +22,7 @@ import type {
 } from "../types"
 import {
   toAprobarDTO,
+  toDetalleEstadoDTO,
   toLineaUnidadesLibres,
   toOrden,
   toOrdenCreateDTO,
@@ -167,3 +169,21 @@ export const rechazarOrden = (ordenId: number, motivo: string) =>
  */
 export const cancelarOrden = (ordenId: number, motivo?: string) =>
   cambiarEstado(ordenId, toResolucionDTO("cancelada", motivo))
+
+// ─── Fase 3: mostrador ────────────────────────────────────────────────────────
+
+/**
+ * Entregar, recibir la devolución o cancelar una línea (`PATCH …/detalles/{id}/estado`).
+ * Devuelve la orden completa, con la línea ya cambiada.
+ */
+export async function cambiarEstadoDetalle(
+  ordenId: number,
+  detalleId: number,
+  cambio: CambioLinea,
+): Promise<Orden> {
+  const dto = await request<OrdenPedidoDTO>(
+    `/ordenes/${ordenId}/detalles/${detalleId}/estado`,
+    { method: "PATCH", json: toDetalleEstadoDTO(cambio) },
+  )
+  return toOrden(dto)
+}

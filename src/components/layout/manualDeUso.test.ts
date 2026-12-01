@@ -34,7 +34,7 @@ describe("manual de uso (SPEC-10 §4.5)", () => {
       .flatMap((s) => s.tareas)
       .filter((t) => t.proximamente)
       .map((t) => t.requisito)
-    expect(new Set(prox)).toEqual(new Set(["NOV-04", "PRE-13", "USR-09"]))
+    expect(new Set(prox)).toEqual(new Set(["NOV-04", "USR-09"]))
   })
 
 

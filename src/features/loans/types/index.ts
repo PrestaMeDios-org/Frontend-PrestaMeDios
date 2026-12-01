@@ -47,6 +47,11 @@ export interface DetallePrestamoDTO {
   retiro_pactado: string
   devolucion_pactada: string
   fin_ocupacion: string
+  // Mostrador (SPEC-05 Fase 3, migración 0022). Opcionales para tolerar respuestas viejas.
+  entregado_en?: string | null
+  devuelto_en?: string | null
+  observacion_devolucion?: string | null
+  motivo_cancelacion?: string | null
 }
 
 /** Identidad mínima del solicitante (P6). Solo llega a los administradores. */
@@ -98,6 +103,12 @@ export interface AsignacionUnidadDTO {
   unidad_fisica_id: number
 }
 
+/** `PATCH /ordenes/{id}/detalles/{detalle_id}/estado` (mostrador, SPEC-05 Fase 3). */
+export type DetalleEstadoUpdateDTO =
+  | { estado: "entregado" }
+  | { estado: "devuelto"; observacion?: string; a_mantenimiento?: boolean }
+  | { estado: "cancelado"; motivo: string }
+
 export interface OrdenPedidoEstadoUpdateDTO {
   estado: Exclude<EstadoOrden, "pendiente">
   motivo?: string | null
@@ -126,6 +137,11 @@ export interface LineaOrden {
   retiro: Date
   devolucion: Date
   finOcupacion: Date
+  /** Cuándo se entregó y se recibió en el mostrador (`null` mientras no pasó). */
+  entregadoEn: Date | null
+  devueltoEn: Date | null
+  observacionDevolucion: string | null
+  motivoCancelacion: string | null
 }
 
 export interface Solicitante {
@@ -181,6 +197,12 @@ export interface Asignacion {
   unidadId: number
 }
 
+/** Lo que hace el administrador con una línea en el mostrador (PRE-13, PRE-17). */
+export type CambioLinea =
+  | { tipo: "entregar" }
+  | { tipo: "devolver"; observacion?: string; aMantenimiento?: boolean }
+  | { tipo: "cancelar"; motivo: string }
+
 export interface AjusteHorario {
   retiro: Date
   devolucion: Date
@@ -203,4 +225,6 @@ export interface FiltrosBandeja
   /** Solo SUPERADMIN; un ADMIN_LOCAL que pide otra sede recibe 403. */
   estado?: EstadoOrden
   sede?: Sede
+  /** `en_curso` deja afuera las aprobadas que ya terminaron (lista del mostrador, v1.0.3). */
+  situacion?: SituacionOrden
 }
