@@ -6,6 +6,7 @@ import {
   construirQuery,
   listarBandeja,
   listarMisOrdenes,
+  obtenerReglas,
   rechazarOrden,
   subirAval,
 } from "./loansApi"
@@ -59,6 +60,23 @@ describe("construirQuery", () => {
 })
 
 describe("solicitante", () => {
+  it("obtenerReglas pide la sede indicada (superadmin, AC-L63)", async () => {
+    const fetchMock = responder({
+      sede: "Río Grande",
+      horario_apertura: "10:00:00",
+      horario_cierre: "17:00:00",
+      anticipacion_min_horas: 24,
+      max_dias_general: 4,
+      max_dias_notebook: 15,
+      tolerancia_retiro_horas: 2,
+    })
+    const reglas = await obtenerReglas(undefined, "Río Grande")
+    const url = new URL(llamada(fetchMock).url, "http://localhost")
+    expect(url.pathname).toBe("/api/v1/loans/reglas")
+    expect(url.searchParams.get("sede")).toBe("Río Grande")
+    expect(reglas.horarioApertura).toBe("10:00")
+  })
+
   it("listarMisOrdenes pasa estado y paginación por query", async () => {
     const fetchMock = responder([ordenDTO])
     const ordenes = await listarMisOrdenes({
