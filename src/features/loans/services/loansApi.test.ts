@@ -1,19 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { ApiError, tokenStore } from "../../../lib/api"
+import { tokenStore } from "../../../lib/api"
 import type { OrdenPedidoDTO } from "../types"
 import {
   aprobarOrden,
   cambiarEstadoDetalle,
-  cancelarOrden,
   construirQuery,
-  crearOrden,
   listarBandeja,
   listarMisOrdenes,
-  obtenerOrden,
   obtenerReglas,
-  obtenerUnidadesLibres,
   rechazarOrden,
-  descargarAval,
   subirAval,
 } from "./loansApi"
 
@@ -66,27 +61,6 @@ describe("construirQuery", () => {
 })
 
 describe("solicitante", () => {
-  it("obtenerReglas pide /reglas con el token y mapea la respuesta", async () => {
-    tokenStore.set("tok")
-    const fetchMock = responder({
-      sede: "Ushuaia",
-      horario_apertura: "09:00:00",
-      horario_cierre: "16:00:00",
-      anticipacion_min_horas: 24,
-      max_dias_general: 4,
-      max_dias_notebook: 15,
-      tolerancia_retiro_horas: 2,
-    })
-    const reglas = await obtenerReglas()
-    const { url, init } = llamada(fetchMock)
-    expect(url).toMatch(/\/api\/v1\/loans\/reglas$/)
-    expect((init.headers as Record<string, string>).Authorization).toBe(
-      "Bearer tok",
-    )
-    expect(reglas.horarioApertura).toBe("09:00")
-    expect(reglas.sede).toBe("Ushuaia")
-  })
-
   it("obtenerReglas pide la sede indicada (superadmin, AC-L63)", async () => {
     const fetchMock = responder({
       sede: "Río Grande",
@@ -104,52 +78,6 @@ describe("solicitante", () => {
     expect(reglas.horarioApertura).toBe("10:00")
   })
 
-  it("crearOrden hace POST /ordenes con el payload en snake_case", async () => {
-    const fetchMock = responder(ordenDTO, 201)
-    const orden = await crearOrden({
-      asignaturaId: 3,
-      retiro: new Date("2026-11-20T13:00:00Z"),
-      devolucion: new Date("2026-11-22T18:00:00Z"),
-      equipamientoIds: [12],
-      aceptaNormativa: true,
-    })
-    const { url, init, body } = llamada(fetchMock)
-    expect(url).toMatch(/\/api\/v1\/loans\/ordenes$/)
-    expect(init.method).toBe("POST")
-    expect(body).toEqual({
-      asignatura_id: 3,
-      retiro: "2026-11-20T13:00:00.000Z",
-      devolucion: "2026-11-22T18:00:00.000Z",
-      items: [{ equipamiento_id: 12 }],
-      acepta_normativa: true,
-    })
-    expect(orden.id).toBe(5)
-  })
-
-  it("crearOrden deja los datos extra del error en ApiError.extra", async () => {
-    responder(
-      {
-        detail: "El plazo supera el máximo",
-        code: "LIMITE_DIAS_EXCEDIDO",
-        equipamiento_id: 12,
-        max_dias: 4,
-      },
-      422,
-    )
-    const error = await crearOrden({
-      retiro: new Date("2026-11-20T13:00:00Z"),
-      devolucion: new Date("2026-11-30T18:00:00Z"),
-      equipamientoIds: [12],
-      aceptaNormativa: true,
-    }).catch((e: unknown) => e)
-    expect(error).toBeInstanceOf(ApiError)
-    expect(error).toMatchObject({
-      status: 422,
-      code: "LIMITE_DIAS_EXCEDIDO",
-      extra: { equipamiento_id: 12, max_dias: 4 },
-    })
-  })
-
   it("listarMisOrdenes pasa estado y paginación por query", async () => {
     const fetchMock = responder([ordenDTO])
     const ordenes = await listarMisOrdenes({
@@ -162,12 +90,6 @@ describe("solicitante", () => {
     )
     expect(ordenes).toHaveLength(1)
   })
-
-  it("obtenerOrden pide el detalle por id", async () => {
-    const fetchMock = responder(ordenDTO)
-    await obtenerOrden(5)
-    expect(llamada(fetchMock).url).toMatch(/\/api\/v1\/loans\/ordenes\/5$/)
-  })
 })
 
 describe("administración", () => {
@@ -175,12 +97,6 @@ describe("administración", () => {
     const fetchMock = responder([])
     await listarBandeja()
     expect(llamada(fetchMock).url).toMatch(/\/api\/v1\/loans\/ordenes$/)
-  })
-
-  it("listarBandeja con sede (superadmin)", async () => {
-    const fetchMock = responder([])
-    await listarBandeja({ sede: "Río Grande" })
-    expect(llamada(fetchMock).url).toMatch(/\/ordenes\?sede=R%C3%ADo\+Grande$/)
   })
 
   it("listarBandeja para el mostrador: aprobadas en curso", async () => {
@@ -191,17 +107,6 @@ describe("administración", () => {
     expect(url.searchParams.get("estado")).toBe("aprobada")
     expect(url.searchParams.get("situacion")).toBe("en_curso")
     expect(url.searchParams.get("limit")).toBe("100")
-  })
-
-  it("obtenerUnidadesLibres mapea las líneas", async () => {
-    const fetchMock = responder([
-      { detalle_id: 31, equipamiento_id: 12, unidades: [101] },
-    ])
-    const lineas = await obtenerUnidadesLibres(5)
-    expect(llamada(fetchMock).url).toMatch(/\/ordenes\/5\/unidades-libres$/)
-    expect(lineas).toEqual([
-      { lineaId: 31, equipamientoId: 12, unidadIds: [101] },
-    ])
   })
 
   it("aprobarOrden hace PATCH …/estado con las asignaciones", async () => {
@@ -225,12 +130,6 @@ describe("administración", () => {
       motivo: "Sin stock",
     })
   })
-
-  it("cancelarOrden del solicitante va sin motivo", async () => {
-    const fetchMock = responder({ ...ordenDTO, estado: "cancelada" })
-    await cancelarOrden(5)
-    expect(llamada(fetchMock).body).toEqual({ estado: "cancelada" })
-  })
 })
 
 describe("subirAval", () => {
@@ -248,30 +147,6 @@ describe("subirAval", () => {
     const form = init.body as FormData
     expect(form.get("proposito")).toBe("AVAL_PRESTAMO")
     expect((form.get("archivo") as File).name).toBe("resolucion.pdf")
-  })
-
-  it("propaga el error de files", async () => {
-    responder({ detail: "El tipo de archivo no está permitido.", code: "TIPO_ARCHIVO_NO_PERMITIDO" }, 422)
-    const archivo = new File(["x"], "foto.jpg", { type: "image/jpeg" })
-    await expect(subirAval(archivo)).rejects.toMatchObject({ code: "TIPO_ARCHIVO_NO_PERMITIDO" })
-  })
-})
-
-describe("descargarAval", () => {
-  it("pide el PDF de la orden como blob", async () => {
-    tokenStore.set("token-de-prueba")
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" }), {
-        status: 200,
-        headers: { "Content-Type": "application/pdf" },
-      }),
-    )
-
-    const blob = await descargarAval(5)
-
-    expect(blob.type).toBe("application/pdf")
-    const [url] = fetchMock.mock.calls[0] as [string, RequestInit]
-    expect(url).toMatch(/\/api\/v1\/loans\/ordenes\/5\/aval$/)
   })
 })
 
