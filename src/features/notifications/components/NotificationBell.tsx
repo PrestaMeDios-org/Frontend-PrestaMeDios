@@ -15,6 +15,7 @@ const ULTIMAS = 20
 // Campanita (NOV-04, SPEC-06 §8): número de no leídas, panel con las últimas 20 y las
 // críticas arriba y destacadas. Al abrirla se marcan las normales; las críticas sólo al
 // hacerles clic (RN-N9). Reemplaza la maqueta `NOTIFICATIONS_DATA` de `Navbar.tsx`.
+// Desde la Fase C (§6.4.6) indica los avisos que también salieron por correo.
 export function NotificationBell() {
   const C = useC()
   const { resumen, refrescar } = useResumenNotificaciones()
@@ -278,6 +279,12 @@ function Item({ n, ultimo, onAbrir }: { n: Notificacion; ultimo: boolean; onAbri
           {n.creadaLabel}
           {pendienteCritica && " · Tocá para marcarla como leída"}
         </span>
+        {n.correoEnviado && (
+          // Fase C (SPEC-06 §6.4.6, NTF-38): el aviso también salió por correo.
+          <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 11, color: C.mine }}>
+            <span aria-hidden="true">✉ </span>También te lo enviamos por correo
+          </span>
+        )}
       </span>
     </>
   )
