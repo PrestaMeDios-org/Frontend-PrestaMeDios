@@ -91,6 +91,10 @@ export interface NotificacionDTO {
   referencia: ReferenciaNotificacionDTO | null
   creada_en: string
   leida_en: string | null
+  /** Fase C (SPEC-06 §6.4.6): el aviso se pidió también por correo. */
+  por_correo: boolean
+  /** Fase C: el correo ya salió. */
+  correo_enviado: boolean
 }
 
 export interface NotificacionesPageDTO {
@@ -114,4 +118,6 @@ export interface Notificacion {
   creadaEn: string
   creadaLabel: string
   leida: boolean
+  /** El aviso también se envió por correo (SPEC-06 §6.4.6). */
+  correoEnviado: boolean
 }

@@ -63,6 +63,8 @@ describe("toNotificacion y marcablesAlAbrir (NOV-04)", () => {
     referencia: { modulo: "loans", id: 42 },
     creada_en: "2026-11-27T13:30:00Z",
     leida_en: null,
+    por_correo: false,
+    correo_enviado: false,
     ...p,
   })
 
@@ -82,5 +84,11 @@ describe("toNotificacion y marcablesAlAbrir (NOV-04)", () => {
       n({ id: 4 }),
     ].map(toNotificacion)
     expect(marcablesAlAbrir(items)).toEqual([1, 4])
+  })
+
+  it("indica si el aviso salió por correo (Fase C, NTF-38)", () => {
+    expect(toNotificacion(n({ por_correo: true, correo_enviado: true })).correoEnviado).toBe(true)
+    expect(toNotificacion(n({ por_correo: true, correo_enviado: false })).correoEnviado).toBe(false)
+    expect(toNotificacion(n()).correoEnviado).toBe(false)
   })
 })

@@ -33,6 +33,8 @@ export function toNotificacion(dto: NotificacionDTO): Notificacion {
     creadaEn: dto.creada_en,
     creadaLabel: fechaLegible(dto.creada_en),
     leida: dto.leida_en !== null,
+    // `?? false`: un backend anterior a la Fase C no manda el campo.
+    correoEnviado: dto.correo_enviado ?? false,
   }
 }
 
