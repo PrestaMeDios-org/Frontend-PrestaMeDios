@@ -468,7 +468,7 @@ function Fila({
   )
 }
 
-function Miniatura({ imagen, codigo, size }: { imagen?: string | null; codigo?: string; size: number }) {
+export function Miniatura({ imagen, codigo, size }: { imagen?: string | null; codigo?: string; size: number }) {
   const C = useC()
   return (
     <div
