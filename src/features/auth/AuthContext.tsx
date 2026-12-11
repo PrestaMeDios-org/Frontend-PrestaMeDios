@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import { onSessionExpired, tokenStore } from "../../lib/api"
 import * as authApi from "./authApi"
 import {
@@ -8,7 +17,7 @@ import {
   leerTiemposToken,
   vencido,
 } from "./renovacion"
-import { esDuenoDelToken } from "./sesion"
+import { cierraEstaSesion, crearCanalSesion, esDuenoDelToken, propagarCierre, type CanalSesion } from "./sesion"
 import type { Sede, TokenResponseDTO, UsuarioPublicoDTO } from "./types"
 
 // ─── Sesión (SPEC-02 §6.1) ────────────────────────────────────────────────────
@@ -18,10 +27,21 @@ interface AuthValue {
   /** Mensaje para la pantalla de login (p. ej. "Tu sesión expiró"). */
   aviso: string | null
   login: (email: string, password: string) => Promise<void>
-  logout: (aviso?: string) => void
+  /**
+   * Cierra la sesión de la pestaña y avisa a sus copias (SPEC-12 RN-98). Con
+   * `{ servidor: true }` (el botón "Cerrar sesión") también la cierra en el servidor (RN-97).
+   */
+  logout: (aviso?: string, opciones?: OpcionesLogout) => void
   /** Aplica una respuesta con token nuevo (cambio de contraseña, renovación, cerrar sesiones). */
   aplicarToken: (respuesta: TokenResponseDTO) => void
   setUsuario: (u: UsuarioPublicoDTO) => void
+}
+
+export interface OpcionesLogout {
+  /** Cerrar la sesión en el servidor: sólo cuando lo pide el usuario (RN-99). */
+  servidor?: boolean
+  /** Avisar a las demás pestañas; `false` si el cierre vino del canal o no es de la sesión. */
+  publicar?: boolean
 }
 
 const AuthCtx = createContext<AuthValue | null>(null)
@@ -31,11 +51,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [cargando, setCargando] = useState(() => tokenStore.get() !== null)
   const [aviso, setAviso] = useState<string | null>(null)
 
-  const logout = useCallback((mensaje?: string) => {
+  // Canal entre pestañas (SPEC-12 RN-98): uno por pestaña, mientras viva el proveedor.
+  const canal = useRef<CanalSesion | null>(null)
+  useEffect(() => {
+    const creado = crearCanalSesion()
+    canal.current = creado
+    return () => {
+      canal.current = null
+      creado.cerrar()
+    }
+  }, [])
+
+  const logout = useCallback((mensaje?: string, { servidor = false, publicar = true }: OpcionesLogout = {}) => {
+    const token = tokenStore.get()
     tokenStore.clear()
     setUsuario(null)
     setAviso(mensaje ?? null)
+    if (canal.current)
+      propagarCierre({
+        token,
+        canal: canal.current,
+        publicar,
+        servidor,
+        cerrarEnServidor: authApi.cerrarSesionEnServidor,
+      })
   }, [])
+
+  // Cierre de esta sesión en otra pestaña (copia de esta, con el mismo `sid`; RN-98).
+  useEffect(() => {
+    const actual = canal.current
+    if (!actual) return
+    return actual.escuchar((sid) => {
+      if (cierraEstaSesion(sid, tokenStore.get()))
+        logout("Cerraste esta sesión en otra pestaña. Iniciá sesión nuevamente.", { publicar: false })
+    })
+  }, [logout])
 
   // Rehidratación al recargar la página (AC-50). Sólo se usa un `/auth/me` del dueño
   // del token de esta pestaña (SPEC-12 RN-92): otro usuario es una respuesta ajena.
@@ -47,7 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((me) => {
         if (tokenStore.get() !== token) return // se cerró o cambió la sesión mientras tanto
         if (esDuenoDelToken(me.id, token)) return setUsuario(me)
-        logout("No pudimos confirmar tu sesión. Iniciá sesión nuevamente.")
+        // La respuesta era ajena (caché): la sesión del token sigue valiendo en sus copias.
+        logout("No pudimos confirmar tu sesión. Iniciá sesión nuevamente.", { publicar: false })
       })
       .catch(() => tokenStore.clear())
       .finally(() => setCargando(false))
@@ -64,7 +115,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               ? "Tu sesión fue cerrada por un cambio en tu cuenta. Iniciá sesión nuevamente."
               : error.code === "TOKEN_SESION_MAXIMA"
                 ? "Pasó el tiempo máximo de la sesión. Iniciá sesión nuevamente."
-                : "Tu sesión ya no es válida. Iniciá sesión nuevamente.",
+                : error.code === "TOKEN_SESION_CERRADA"
+                  ? "Esta sesión se cerró. Iniciá sesión nuevamente."
+                  : "Tu sesión ya no es válida. Iniciá sesión nuevamente.",
         ),
       ),
     [logout],
