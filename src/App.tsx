@@ -183,7 +183,7 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
         fotoId: usuario.foto_id,
       }}
       sede={{ vista: sedeVista, puedeElegir, onChange: setSedeVista }}
-      onLogout={() => logout()}
+      onLogout={() => logout(undefined, { servidor: true })} // SPEC-12 RN-97
       title={title}
       subtitle={subtitle}
       dark={dark}

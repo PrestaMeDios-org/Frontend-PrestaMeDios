@@ -32,6 +32,20 @@ export const cambiarPassword = (datos: CambioPasswordDTO) =>
 /** Cambia el token vigente por uno nuevo con el mismo inicio de sesión (RN-65). */
 export const renovarSesion = () => apiRequest<TokenResponseDTO>(`${BASE}/renovar`, { method: "POST" })
 
+/**
+ * Cierra en el servidor la sesión de `token` y todas sus copias (SPEC-12 RN-94, RN-97).
+ *
+ * El token se pasa explícito porque ya se borró de `sessionStorage`; un `401` no vuelve a
+ * cerrar la sesión de la pestaña, que ya está cerrada.
+ */
+export const cerrarSesionEnServidor = (token: string) =>
+  apiRequest<void>(`${BASE}/logout`, {
+    method: "POST",
+    auth: false,
+    avisarSesionInvalida: false,
+    headers: { Authorization: `Bearer ${token}` },
+  })
+
 /** Cierra todas las sesiones y devuelve un token nuevo para esta pestaña (RN-69). */
 export const cerrarTodasLasSesiones = () =>
   apiRequest<TokenResponseDTO>(`${BASE}/me/sesiones/cerrar`, { method: "POST" })

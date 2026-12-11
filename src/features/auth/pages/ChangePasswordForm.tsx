@@ -91,7 +91,7 @@ export function ChangePasswordPage() {
       subtitle="Tu cuenta fue creada o restablecida por la administración. Elegí una contraseña propia para continuar."
     >
       <ChangePasswordForm />
-      <Button variant="ghost" onClick={() => logout()}>
+      <Button variant="ghost" onClick={() => logout(undefined, { servidor: true })}>
         Cerrar sesión
       </Button>
     </AuthLayout>
