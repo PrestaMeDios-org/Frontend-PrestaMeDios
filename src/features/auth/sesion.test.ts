@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import {
+  avisaALasCopias,
   cierraEstaSesion,
   crearCanalSesion,
   esDuenoDelToken,
@@ -201,5 +202,16 @@ describe("propagarCierre (SPEC-12 RN-97…RN-99, AC-137)", () => {
     propagarCierre({ token: sinSid, canal, publicar: true, servidor: true, cerrarEnServidor })
     expect(cerrarEnServidor).toHaveBeenCalledWith(sinSid)
     expect(canal.publicarCierre).not.toHaveBeenCalled()
+  })
+})
+
+describe("avisaALasCopias (SPEC-12 RN-99 v1.0.3, EC-67, AC-137)", () => {
+  it("avisan los cierres que valen para toda la sesión", () => {
+    for (const codigo of ["TOKEN_SESION_CERRADA", "TOKEN_REVOCADO", "TOKEN_SESION_MAXIMA"])
+      expect(avisaALasCopias(codigo)).toBe(true)
+  })
+
+  it("un token vencido o inválido es de esta pestaña: no cierra las copias", () => {
+    for (const codigo of ["TOKEN_EXPIRADO", "TOKEN_INVALIDO", undefined]) expect(avisaALasCopias(codigo)).toBe(false)
   })
 })

@@ -17,7 +17,14 @@ import {
   leerTiemposToken,
   vencido,
 } from "./renovacion"
-import { cierraEstaSesion, crearCanalSesion, esDuenoDelToken, propagarCierre, type CanalSesion } from "./sesion"
+import {
+  avisaALasCopias,
+  cierraEstaSesion,
+  crearCanalSesion,
+  esDuenoDelToken,
+  propagarCierre,
+  type CanalSesion,
+} from "./sesion"
 import type { Sede, TokenResponseDTO, UsuarioPublicoDTO } from "./types"
 
 // ─── Sesión (SPEC-02 §6.1) ────────────────────────────────────────────────────
@@ -104,7 +111,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setCargando(false))
   }, [logout])
 
-  // Cierre de sesión ante un 401 TOKEN_* en cualquier pantalla (AC-53).
+  // Cierre de sesión ante un 401 TOKEN_* en cualquier pantalla (AC-53). Sólo avisa a las
+  // copias si el error vale para toda la sesión; un token vencido es de esta pestaña (RN-99).
   useEffect(
     () =>
       onSessionExpired((error) =>
@@ -118,6 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 : error.code === "TOKEN_SESION_CERRADA"
                   ? "Esta sesión se cerró. Iniciá sesión nuevamente."
                   : "Tu sesión ya no es válida. Iniciá sesión nuevamente.",
+          { publicar: avisaALasCopias(error.code) },
         ),
       ),
     [logout],
@@ -144,7 +153,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!tiempos || renovando) return
       const ahora = Date.now()
       if (vencido(tiempos, ahora)) {
-        logout("Tu sesión expiró por inactividad. Iniciá sesión nuevamente.")
+        // El token de esta pestaña venció; una copia puede seguir renovando (RN-99, EC-67).
+        logout("Tu sesión expiró por inactividad. Iniciá sesión nuevamente.", { publicar: false })
         return
       }
       if (!debeRenovar(tiempos, actividad.ultima(), ahora)) return
