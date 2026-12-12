@@ -17,6 +17,7 @@ import { ChangePasswordPage } from "./features/auth/pages/ChangePasswordForm"
 import { ProfilePage } from "./features/users/pages/ProfilePage"
 import { UsersPage } from "./features/users/pages/UsersPage"
 import { AvisoTelefono } from "./features/users/components/AvisoTelefono"
+import { FranjaDelegacion } from "./features/users/components/FranjaDelegacion"
 import { necesitaTelefono } from "./features/users/services/telefono"
 import { ParametersPage } from "./features/config/pages/ParametersPage"
 import { NewsPage } from "./features/notifications/pages/NewsPage"
@@ -193,7 +194,12 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
       cartCount={puedePedir ? carrito.total : 0}
       cartType={carrito.tipo}
       onCartOpen={() => setCarritoAbierto(true)}
-      aviso={necesitaTelefono(usuario) && <AvisoTelefono onIrAMiPerfil={() => setScreen("profile")} />}
+      aviso={
+        <>
+          {usuario.delegacion && <FranjaDelegacion delegacion={usuario.delegacion} />}
+          {necesitaTelefono(usuario) && <AvisoTelefono onIrAMiPerfil={() => setScreen("profile")} />}
+        </>
+      }
     >
       {visible === "catalog" && (
         <CatalogPage

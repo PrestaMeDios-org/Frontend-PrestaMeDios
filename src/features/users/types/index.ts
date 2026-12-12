@@ -1,6 +1,7 @@
 // ─── DTOs espejo de app/modules/users/schemas.py (gestión administrativa) ─────
 import type {
   EstadoCuenta,
+  PersonaPublicaDTO,
   RolUsuario,
   Sede,
   UsuarioDetalleDTO,
@@ -115,4 +116,20 @@ export interface ResultadoLlamadoDTO {
   /** Fin de la suspensión automática que disparó este llamado, si la hubo (RN-104). */
   suspendido_hasta: string | null
   estado_disciplinario: EstadoDisciplinarioDTO
+}
+
+// ─── Delegación del Superadministrador (GLO-01, SPEC-13 Fase B) ───────────────
+
+export interface DelegacionDTO {
+  id: number
+  delegante: PersonaPublicaDTO | null
+  delegado: PersonaPublicaDTO | null
+  sede_original: Sede
+  motivo: string | null
+  inicio_en: string
+  vence_en: string
+  finalizada_en: string | null
+  motivo_fin: "VENCIDA" | "REVOCADA" | "CUENTA_INACTIVA" | null
+  finalizada_por_id: number | null
+  activa: boolean
 }

@@ -31,6 +31,8 @@ import type {
 } from "../types"
 import { usePedirTexto } from "../../../components/ui/Dialogo"
 import { DisciplinaPanel } from "../components/DisciplinaPanel"
+import { DelegacionesLista, DelegarRol } from "../components/Delegacion"
+import { esTitular } from "../services/delegacion"
 import { Semaforo } from "../components/Semaforo"
 
 const POR_PAGINA = 20
@@ -72,7 +74,7 @@ export function UsersPage() {
   const { sedeVista } = useSede()
   const esSuper = actor.rol === "SUPERADMIN"
   const C = useC()
-  const [pestana, setPestana] = useState<"pendientes" | "directorio" | "nueva">("pendientes")
+  const [pestana, setPestana] = useState<"pendientes" | "directorio" | "nueva" | "delegaciones">("pendientes")
   const [rol, setRol] = useState<RolUsuario | "">("")
   const [estado, setEstado] = useState<EstadoCuenta | "">("")
   const [q, setQ] = useState("")
@@ -104,7 +106,7 @@ export function UsersPage() {
   )
 
   useEffect(() => {
-    if (pestana === "nueva") return
+    if (pestana === "nueva" || pestana === "delegaciones") return
     // Cancela el pedido anterior: una respuesta vieja no pisa a una nueva al escribir rápido.
     const ac = new AbortController()
     cargar(ac.signal)
@@ -186,12 +188,20 @@ export function UsersPage() {
             + Nueva cuenta
           </Pestana>
         )}
+        {esSuper && (
+          // SPEC-13 §6.4: delegaciones del rol de Superadministrador (GLO-01)
+          <Pestana activa={pestana === "delegaciones"} onClick={() => setPestana("delegaciones")}>
+            Delegaciones
+          </Pestana>
+        )}
       </div>
 
       {error && <Alert>{error}</Alert>}
       {aviso && <Alert tipo="ok">{aviso}</Alert>}
 
-      {pestana === "nueva" ? (
+      {pestana === "delegaciones" ? (
+        <DelegacionesLista />
+      ) : pestana === "nueva" ? (
         <NuevaCuenta
           onCreada={(u) => {
             setAviso(`Cuenta creada para ${u.nombre} ${u.apellido}. Deberá cambiar la contraseña al ingresar.`)
@@ -270,6 +280,11 @@ export function UsersPage() {
               usuario={editando}
               onCancelar={() => setEditando(null)}
               onCambioDisciplina={() => cargar()}
+              onDelegado={(texto) => {
+                setEditando(null)
+                setAviso(texto)
+                cargar()
+              }}
               onGuardado={(u) => {
                 setEditando(null)
                 setAviso(`Cambios guardados para ${u.nombre} ${u.apellido}.`)
@@ -613,11 +628,13 @@ function EditarUsuario({
   onCancelar,
   onGuardado,
   onCambioDisciplina,
+  onDelegado,
 }: {
   usuario: UsuarioDetalleDTO
   onCancelar: () => void
   onGuardado: (u: UsuarioDetalleDTO) => void
   onCambioDisciplina: () => void
+  onDelegado: (aviso: string) => void
 }) {
   const actor = useUsuario()
   const esSuper = actor.rol === "SUPERADMIN"
@@ -730,6 +747,10 @@ function EditarUsuario({
           </Button>
         </div>
       </Card>
+      {usuario.rol === "ADMIN_LOCAL" && esTitular(actor) && (
+        // SPEC-13 §6.4: sólo un titular delega, y sólo en un Administrador Local (RN-112)
+        <DelegarRol key={`delegar-${usuario.id}`} usuario={usuario} onDelegado={onDelegado} />
+      )}
       {usuario.rol === "ESTUDIANTE" && (
         // SPEC-13 §5.7: la ficha del estudiante suma su historial disciplinario (USR-09)
         <DisciplinaPanel key={usuario.id} usuarioId={usuario.id} estadoCuenta={usuario.estado} onCambio={onCambioDisciplina} />

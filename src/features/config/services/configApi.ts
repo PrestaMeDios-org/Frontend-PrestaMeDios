@@ -29,6 +29,10 @@ export const correoValido = (texto: string) => {
 
 export const listarParametros = () => apiRequest<ParametroDTO[]>(BASE)
 
+/** Un parámetro por clave (p. ej. `delegacion.max_dias`, SPEC-13 RN-115). */
+export const obtenerParametro = (clave: string) =>
+  apiRequest<ParametroDTO>(`${BASE}/${encodeURIComponent(clave)}`)
+
 export const actualizarParametro = (clave: string, valor: ValorParametro, version: number, motivo?: string) =>
   apiRequest<ParametroDTO>(`${BASE}/${encodeURIComponent(clave)}`, {
     method: "PUT",
