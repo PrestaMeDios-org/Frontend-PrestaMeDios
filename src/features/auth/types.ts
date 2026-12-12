@@ -26,9 +26,24 @@ export interface UsuarioResumenDTO {
   foto_id: string | null
 }
 
+/** Nombre y apellido de otra persona (P6). */
+export interface PersonaPublicaDTO {
+  id: number
+  nombre: string
+  apellido: string
+}
+
+/** Delegación activa del usuario de la sesión (GLO-01, SPEC-13 §6.3). */
+export interface DelegacionDeSesionDTO {
+  vence_en: string
+  delegante: PersonaPublicaDTO | null
+}
+
 export interface UsuarioPublicoDTO extends UsuarioResumenDTO {
   telefono: string | null
   debe_cambiar_password: boolean
+  /** Sólo en `/auth/me` y en las respuestas con token: `null` si no es un delegado. */
+  delegacion?: DelegacionDeSesionDTO | null
 }
 
 export interface UsuarioDetalleDTO extends UsuarioPublicoDTO {
