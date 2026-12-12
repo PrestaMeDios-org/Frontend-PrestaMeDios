@@ -9,8 +9,16 @@ import type {
 
 export type { EstadoCuenta, RolUsuario, Sede, UsuarioDetalleDTO, UsuarioResumenDTO }
 
+/** Semáforo disciplinario (USR-09, SPEC-13 RN-107). */
+export type Semaforo = "verde" | "amarillo" | "rojo"
+
+/** Ítem del directorio con el semáforo (sólo estudiantes; `null` para los demás). */
+export interface UsuarioDirectorioDTO extends UsuarioResumenDTO {
+  estado_disciplinario?: Semaforo | null
+}
+
 export interface PaginaUsuariosDTO {
-  items: UsuarioResumenDTO[]
+  items: UsuarioDirectorioDTO[]
   total: number
   limit: number
   offset: number
@@ -51,3 +59,60 @@ export type UsuarioAdminUpdateDTO = Partial<{
 }>
 
 export type EstadoDestino = "ACTIVO" | "RECHAZADO" | "SUSPENDIDO" | "INACTIVO"
+
+// ─── Sanciones (USR-09, SPEC-13 Fase A) ───────────────────────────────────────
+export type EstadoLlamado = "pendiente" | "en_falta" | "anulado"
+
+export interface LlamadoPropioDTO {
+  id: number
+  motivo: string
+  orden_id: number | null
+  estado: EstadoLlamado
+  falta_id: number | null
+  creado_en: string
+  anulado_en: string | null
+  motivo_anulacion: string | null
+}
+
+export interface LlamadoDTO extends LlamadoPropioDTO {
+  registrado_por_id: number | null
+  anulado_por_id: number | null
+}
+
+export interface FaltaDTO {
+  id: number
+  creada_en: string
+  usada_en_suspension_en: string | null
+  vigente: boolean
+}
+
+export interface SuspensionSancionDTO {
+  id: number
+  fecha: string
+  motivo: string | null
+}
+
+export interface EstadoDisciplinarioDTO {
+  semaforo: Semaforo
+  llamados_pendientes: number
+  faltas_vigentes: number
+  llamados_por_falta: number
+  faltas_para_suspension: number
+}
+
+export interface DisciplinaDTO<L extends LlamadoPropioDTO = LlamadoDTO> extends EstadoDisciplinarioDTO {
+  suspendido_hasta: string | null
+  llamados: L[]
+  faltas: FaltaDTO[]
+  suspensiones: SuspensionSancionDTO[]
+}
+
+export type DisciplinaPropiaDTO = DisciplinaDTO<LlamadoPropioDTO>
+
+export interface ResultadoLlamadoDTO {
+  llamado: LlamadoDTO
+  falta_creada: boolean
+  /** Fin de la suspensión automática que disparó este llamado, si la hubo (RN-104). */
+  suspendido_hasta: string | null
+  estado_disciplinario: EstadoDisciplinarioDTO
+}
