@@ -100,6 +100,18 @@ export function crearCanalSesion(
   }
 }
 
+/**
+ * Códigos de `401` que valen para toda la sesión y no sólo para el token de esta pestaña:
+ * esos cierres avisan a las copias (RN-99, spec v1.0.3). `TOKEN_EXPIRADO` no está: una copia
+ * puede tener un token renovado y vigente con el mismo `sid` (EC-67).
+ */
+const CIERRES_DE_TODA_LA_SESION = new Set(["TOKEN_SESION_CERRADA", "TOKEN_REVOCADO", "TOKEN_SESION_MAXIMA"])
+
+/** ¿Un cierre automático por este código de error tiene que avisar a las demás pestañas? (RN-99) */
+export function avisaALasCopias(codigo: string | undefined): boolean {
+  return codigo !== undefined && CIERRES_DE_TODA_LA_SESION.has(codigo)
+}
+
 /** ¿Un cierre publicado con `sid` corresponde a la sesión del token de esta pestaña? (RN-98) */
 export function cierraEstaSesion(sid: string, token: string | null): boolean {
   return token !== null && leerIdentidadToken(token)?.sid === sid
