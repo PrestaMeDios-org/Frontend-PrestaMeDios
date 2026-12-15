@@ -93,6 +93,17 @@ describe("apiRequest", () => {
     desuscribir()
   })
 
+  it("no avisa si el pedido lo pide, como el logout de una sesión ya cerrada (SPEC-12 RN-97)", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(respuesta(401, { detail: "x", code: "TOKEN_SESION_CERRADA" }))
+    const listener = vi.fn()
+    const desuscribir = onSessionExpired(listener)
+    await expect(
+      apiRequest("/api/v1/auth/logout", { method: "POST", auth: false, avisarSesionInvalida: false }),
+    ).rejects.toMatchObject({ code: "TOKEN_SESION_CERRADA" })
+    expect(listener).not.toHaveBeenCalled()
+    desuscribir()
+  })
+
   it("no avisa ante credenciales inválidas", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(respuesta(401, { detail: "x", code: "CREDENCIALES_INVALIDAS" }))
     const listener = vi.fn()

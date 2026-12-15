@@ -116,10 +116,23 @@ export type ApiInit = Omit<RequestInit, "body"> & {
   responseType?: "json" | "blob"
   /** `false` para no enviar el token (login, registro). */
   auth?: boolean
+  /**
+   * `false` para no cerrar la sesión de la pestaña ante un `401 TOKEN_*`: el pedido de
+   * `POST /auth/logout` sale después de cerrarla y su resultado se ignora (SPEC-12 RN-97).
+   */
+  avisarSesionInvalida?: boolean
 }
 
 export async function apiRequest<T>(path: string, init: ApiInit = {}): Promise<T> {
-  const { json, form, responseType = "json", auth = true, headers, ...rest } = init
+  const {
+    json,
+    form,
+    responseType = "json",
+    auth = true,
+    avisarSesionInvalida = true,
+    headers,
+    ...rest
+  } = init
   const token = auth ? tokenStore.get() : null
   const url = /^https?:\/\//.test(path) ? path : `${API_URL}${path}`
 
@@ -147,7 +160,8 @@ export async function apiRequest<T>(path: string, init: ApiInit = {}): Promise<T
 
   if (!res.ok) {
     const error = await parseError(res)
-    if (esSesionInvalida(error, token !== null)) listeners.forEach((fn) => fn(error))
+    if (avisarSesionInvalida && esSesionInvalida(error, token !== null))
+      listeners.forEach((fn) => fn(error))
     throw error
   }
 
