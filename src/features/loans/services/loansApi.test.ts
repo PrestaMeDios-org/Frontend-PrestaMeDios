@@ -3,6 +3,7 @@ import { tokenStore } from "../../../lib/api"
 import type { OrdenPedidoDTO } from "../types"
 import {
   aprobarOrden,
+  cambiarEstadoDetalle,
   construirQuery,
   listarBandeja,
   listarMisOrdenes,
@@ -98,6 +99,16 @@ describe("administración", () => {
     expect(llamada(fetchMock).url).toMatch(/\/api\/v1\/loans\/ordenes$/)
   })
 
+  it("listarBandeja para el mostrador: aprobadas en curso", async () => {
+    const fetchMock = responder([])
+    await listarBandeja({ estado: "aprobada", situacion: "en_curso", limit: 100 })
+    const url = new URL(llamada(fetchMock).url, "http://x")
+    expect(url.pathname).toBe("/api/v1/loans/ordenes")
+    expect(url.searchParams.get("estado")).toBe("aprobada")
+    expect(url.searchParams.get("situacion")).toBe("en_curso")
+    expect(url.searchParams.get("limit")).toBe("100")
+  })
+
   it("aprobarOrden hace PATCH …/estado con las asignaciones", async () => {
     const fetchMock = responder({ ...ordenDTO, estado: "aprobada" })
     const orden = await aprobarOrden(5, [{ lineaId: 31, unidadId: 101 }])
@@ -136,5 +147,27 @@ describe("subirAval", () => {
     const form = init.body as FormData
     expect(form.get("proposito")).toBe("AVAL_PRESTAMO")
     expect((form.get("archivo") as File).name).toBe("resolucion.pdf")
+  })
+})
+
+describe("mostrador", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it("cambiarEstadoDetalle hace PATCH a la línea y devuelve la orden", async () => {
+    const fetchMock = responder({ ...ordenDTO, estado: "aprobada" })
+    const orden = await cambiarEstadoDetalle(5, 31, { tipo: "devolver", observacion: "Ok", aMantenimiento: true })
+    const { url, init, body } = llamada(fetchMock)
+    expect(url).toMatch(/\/api\/v1\/loans\/ordenes\/5\/detalles\/31\/estado$/)
+    expect(init.method).toBe("PATCH")
+    expect(body).toEqual({ estado: "devuelto", observacion: "Ok", a_mantenimiento: true })
+    expect(orden.id).toBe(5)
+  })
+
+  it("un 409 llega como ApiError con su código", async () => {
+    responder({ detail: "No se puede pasar una unidad de 'prestado' a 'prestado'.", code: "TRANSICION_ESTADO_INVALIDA" }, 409)
+    await expect(cambiarEstadoDetalle(5, 31, { tipo: "entregar" })).rejects.toMatchObject({
+      status: 409,
+      code: "TRANSICION_ESTADO_INVALIDA",
+    })
   })
 })

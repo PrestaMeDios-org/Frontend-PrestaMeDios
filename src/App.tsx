@@ -25,6 +25,7 @@ import { CarritoPanel } from "./features/loans/components/CarritoPanel"
 import { SolicitudForm } from "./features/loans/components/SolicitudForm"
 import { MisSolicitudesPage } from "./features/loans/pages/MisSolicitudesPage"
 import { BandejaPage } from "./features/loans/pages/BandejaPage"
+import { EntregasPage } from "./features/loans/pages/EntregasPage"
 import { useManualDeUso } from "./components/layout/ManualDeUsoModal" // MOMENTÁNEO (SPEC-10, RN-U02): manual de uso
 
 const TITLES: Record<Screen, { title: string; subtitle?: string }> = {
@@ -226,6 +227,7 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
       )}
       {visible === "status" && puedePedir && <MisSolicitudesPage />}
       {visible === "admin-validations" && esAdmin(usuario.rol) && <BandejaPage />}
+      {visible === "deliveries" && esAdmin(usuario.rol) && <EntregasPage />}
       {visible === "admin-stock" && <StockPage />}
       {visible === "spaces" && <SpacesPage key={sedeVista ?? "ambas"} role={role} />}
       {visible === "profile" && <ProfilePage />}
@@ -239,7 +241,8 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
       */}
       {!["catalog", "admin-stock", "spaces", "profile", "users", "parameters", "news"].includes(visible) &&
         !(visible === "status" && puedePedir) &&
-        visible !== "admin-validations" && (
+        visible !== "admin-validations" &&
+        visible !== "deliveries" && (
         <div
           style={{
             flex: 1,

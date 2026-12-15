@@ -43,7 +43,7 @@ const DOCENTE: SeccionManual = {
 }
 
 const TAREAS_ADMIN: TareaManual[] = [
-  { texto: "Gestionar entregas y devoluciones en mostrador", requisito: "PRE-13", proximamente: true },
+  { texto: "Gestionar entregas y devoluciones en mostrador", requisito: "PRE-13" },
   { texto: "Control de stock físico por sede y locker", requisito: "PRE-12, PRE-14" },
   { texto: "Validar solicitudes de Alta Gama y docentes", requisito: "PRE-05, PRE-09, PRE-10" },
   { texto: "Gestionar comportamiento de alumnos con chips", requisito: "USR-09", proximamente: true },

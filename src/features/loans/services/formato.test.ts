@@ -10,6 +10,10 @@ const linea = (equipamientoId: number, id = 1): LineaOrden => ({
   retiro: new Date(),
   devolucion: new Date(),
   finOcupacion: new Date(),
+  entregadoEn: null,
+  devueltoEn: null,
+  observacionDevolucion: null,
+  motivoCancelacion: null,
 })
 
 describe("fechaLab", () => {

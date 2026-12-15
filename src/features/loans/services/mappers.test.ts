@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import type { DetallePrestamoDTO, OrdenPedidoDTO } from "../types"
 import {
   toAprobarDTO,
+  toDetalleEstadoDTO,
+  toLineaOrden,
   toLineaUnidadesLibres,
   toOrden,
   toOrdenCreateDTO,
@@ -82,6 +84,10 @@ describe("toOrden", () => {
         retiro: new Date("2026-11-20T13:00:00Z"),
         devolucion: new Date("2026-11-22T18:00:00Z"),
         finOcupacion: new Date("2026-11-22T18:00:00Z"),
+        entregadoEn: null,
+        devueltoEn: null,
+        observacionDevolucion: null,
+        motivoCancelacion: null,
       },
     ])
     expect(toOrden(orden({ resuelto_en: "2026-11-10T12:00:00Z" })).resueltoEn).toEqual(new Date("2026-11-10T12:00:00Z"))
@@ -124,6 +130,33 @@ describe("toOrden", () => {
     const o = toOrden(orden({ detalles: [] }))
     expect(o.retiro).toBeNull()
     expect(o.devolucion).toBeNull()
+  })
+})
+
+describe("toLineaOrden (mostrador)", () => {
+  it("sin los campos del mostrador (respuesta vieja o línea sin entregar) quedan en null", () => {
+    expect(toLineaOrden(linea())).toMatchObject({
+      entregadoEn: null,
+      devueltoEn: null,
+      observacionDevolucion: null,
+      motivoCancelacion: null,
+    })
+  })
+
+  it("convierte las fechas de entrega y devolución y copia los textos", () => {
+    const l = toLineaOrden(
+      linea({
+        estado: "devuelto",
+        entregado_en: "2026-11-20T13:05:00Z",
+        devuelto_en: "2026-11-22T17:40:00Z",
+        observacion_devolucion: "Falta la tapa del lente",
+        motivo_cancelacion: null,
+      }),
+    )
+    expect(l.entregadoEn).toEqual(new Date("2026-11-20T13:05:00Z"))
+    expect(l.devueltoEn).toEqual(new Date("2026-11-22T17:40:00Z"))
+    expect(l.observacionDevolucion).toBe("Falta la tapa del lente")
+    expect(l.motivoCancelacion).toBeNull()
   })
 })
 
@@ -218,5 +251,32 @@ describe("payloads de cambio de estado", () => {
   it("cancelar sin motivo (o en blanco) no lo manda", () => {
     expect(toResolucionDTO("cancelada")).toEqual({ estado: "cancelada" })
     expect(toResolucionDTO("cancelada", "   ")).toEqual({ estado: "cancelada" })
+  })
+})
+
+describe("toDetalleEstadoDTO (mostrador)", () => {
+  it("entregar manda sólo el estado", () => {
+    expect(toDetalleEstadoDTO({ tipo: "entregar" })).toEqual({ estado: "entregado" })
+  })
+
+  it("devolver sin daño ni observación manda sólo el estado", () => {
+    expect(toDetalleEstadoDTO({ tipo: "devolver", observacion: "  ", aMantenimiento: false })).toEqual({
+      estado: "devuelto",
+    })
+  })
+
+  it("devolver con daño manda la observación recortada y a_mantenimiento", () => {
+    expect(toDetalleEstadoDTO({ tipo: "devolver", observacion: " Lente rayado ", aMantenimiento: true })).toEqual({
+      estado: "devuelto",
+      observacion: "Lente rayado",
+      a_mantenimiento: true,
+    })
+  })
+
+  it("cancelar recorta el motivo", () => {
+    expect(toDetalleEstadoDTO({ tipo: "cancelar", motivo: " Unidad dañada " })).toEqual({
+      estado: "cancelado",
+      motivo: "Unidad dañada",
+    })
   })
 })
