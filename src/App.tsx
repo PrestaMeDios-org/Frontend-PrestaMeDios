@@ -20,6 +20,7 @@ import { AvisoTelefono } from "./features/users/components/AvisoTelefono"
 import { FranjaDelegacion } from "./features/users/components/FranjaDelegacion"
 import { necesitaTelefono } from "./features/users/services/telefono"
 import { ParametersPage } from "./features/config/pages/ParametersPage"
+import { NotasPage } from "./features/notes/pages/NotasPage"
 import { NewsPage } from "./features/notifications/pages/NewsPage"
 import { CarritoProvider, useCarrito } from "./features/loans/CarritoContext"
 import { CarritoPanel } from "./features/loans/components/CarritoPanel"
@@ -238,12 +239,13 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
       {visible === "users" && <UsersPage />}
       {visible === "parameters" && <ParametersPage />}
       {visible === "news" && <NewsPage />}
+      {visible === "notes" && esAdmin(usuario.rol) && <NotasPage />}
 
       {/*
         Módulos en desarrollo por el equipo (loans, novedades, etc.): se
         renderizan aquí según `screen`, siguiendo la misma estructura.
       */}
-      {!["catalog", "admin-stock", "spaces", "profile", "users", "parameters", "news"].includes(visible) &&
+      {!["catalog", "admin-stock", "spaces", "profile", "users", "parameters", "news", "notes"].includes(visible) &&
         !(visible === "status" && puedePedir) &&
         visible !== "admin-validations" && (
         <div
