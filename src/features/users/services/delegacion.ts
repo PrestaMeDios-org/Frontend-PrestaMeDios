@@ -1,7 +1,7 @@
 // ─── Delegación del Superadministrador (GLO-01, SPEC-13 Fase B) ───────────────
 // Fechas en la zona del laboratorio: la delegación vence a las 23:59 del día elegido.
 import { DESFASE_LAB, hoyLab } from "../../../lib/fechas"
-import type { DelegacionDeSesionDTO, UsuarioPublicoDTO } from "../../auth/types"
+import type { DelegacionDeSesionDTO, RolUsuario, UsuarioPublicoDTO } from "../../auth/types"
 import { fechaLab } from "./disciplina"
 
 export type Atajo = "dia" | "semana"
@@ -32,6 +32,19 @@ export function validarVencimiento(fecha: string, maxDias: number, ahora: Date =
 
 /** Puede delegar: Superadministrador titular, sin delegación recibida (RN-112). */
 export const esTitular = (u: Pick<UsuarioPublicoDTO, "rol" | "delegacion">) => u.rol === "SUPERADMIN" && !u.delegacion
+
+type Actor = Pick<UsuarioPublicoDTO, "id" | "rol" | "delegacion">
+
+/**
+ * El delegado no edita ni cambia el estado de otra cuenta `SUPERADMIN` (RN-116, spec v1.0.2):
+ * el backend responde `403`, así que la interfaz no le ofrece esas acciones.
+ */
+export const delegadoNoGestiona = (actor: Actor, objetivo: Pick<UsuarioPublicoDTO, "id" | "rol">) =>
+  !!actor.delegacion && objetivo.rol === "SUPERADMIN" && objetivo.id !== actor.id
+
+/** Roles que el actor puede asignar: el delegado no nombra `SUPERADMIN` (RN-116). `actual` se conserva. */
+export const rolesAsignables = (actor: Actor, roles: RolUsuario[], actual?: RolUsuario) =>
+  actor.delegacion ? roles.filter((r) => r !== "SUPERADMIN" || r === actual) : roles
 
 /** Texto de la franja del delegado (§6.4, AC-168). */
 export function textoFranja(d: DelegacionDeSesionDTO): string {

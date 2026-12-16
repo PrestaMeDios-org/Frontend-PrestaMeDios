@@ -32,7 +32,7 @@ import type {
 import { usePedirTexto } from "../../../components/ui/Dialogo"
 import { DisciplinaPanel } from "../components/DisciplinaPanel"
 import { DelegacionesLista, DelegarRol } from "../components/Delegacion"
-import { esTitular } from "../services/delegacion"
+import { delegadoNoGestiona, esTitular, rolesAsignables } from "../services/delegacion"
 import { Semaforo } from "../components/Semaforo"
 
 const POR_PAGINA = 20
@@ -305,7 +305,11 @@ export function UsersPage() {
                 mostrarSede={sedeVista === null}
                 onAccion={ejecutar}
                 onEditar={abrirEdicion}
-                puedeGestionar={(u) => esSuper || (u.rol !== "ADMIN_LOCAL" && u.rol !== "SUPERADMIN")}
+                puedeGestionar={(u) =>
+                  esSuper
+                    ? !delegadoNoGestiona(actor, u) // SPEC-13 v1.0.2, RN-116
+                    : u.rol !== "ADMIN_LOCAL" && u.rol !== "SUPERADMIN"
+                }
                 actorId={actor.id}
               />
             )}
@@ -539,6 +543,7 @@ function TablaUsuarios({
 
 // ─── Alta directa (UC-06, sólo SUPERADMIN) ────────────────────────────────────
 function NuevaCuenta({ onCreada }: { onCreada: (u: UsuarioDetalleDTO) => void }) {
+  const actor = useUsuario()
   const [d, setD] = useState({
     nombre: "",
     apellido: "",
@@ -600,7 +605,7 @@ function NuevaCuenta({ onCreada }: { onCreada: (u: UsuarioDetalleDTO) => void })
           label="Rol"
           value={d.rol}
           onChange={set("rol")}
-          options={ROLES.map((r) => ({ value: r, label: ROL_LABEL[r] }))}
+          options={rolesAsignables(actor, ROLES).map((r) => ({ value: r, label: ROL_LABEL[r] }))}
         />
         <SelectField<Sede | "AMBAS">
           label="Alcance"
@@ -665,7 +670,7 @@ function EditarUsuario({
     }
   }
   const set = <K extends keyof typeof d>(k: K) => (v: (typeof d)[K]) => setD((p) => ({ ...p, [k]: v }))
-  const roles: RolUsuario[] = esSuper ? ROLES : ["ESTUDIANTE", "DOCENTE"]
+  const roles: RolUsuario[] = esSuper ? rolesAsignables(actor, ROLES, usuario.rol) : ["ESTUDIANTE", "DOCENTE"]
 
   const guardar = async () => {
     setError(null)

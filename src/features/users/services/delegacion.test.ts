@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest"
-import { esTitular, fechaDeAtajo, textoFranja, validarVencimiento, venceEnDeFecha } from "./delegacion"
+import {
+  delegadoNoGestiona,
+  esTitular,
+  fechaDeAtajo,
+  rolesAsignables,
+  textoFranja,
+  validarVencimiento,
+  venceEnDeFecha,
+} from "./delegacion"
 
 // 11/12/2026 20:00 en Ushuaia (23:00 UTC).
 const AHORA = new Date("2026-12-11T23:00:00Z")
@@ -37,5 +45,25 @@ describe("titular y franja (SPEC-13 §6.4, AC-168)", () => {
     expect(
       textoFranja({ vence_en: "2027-01-31T22:00:00Z", delegante: { id: 1, nombre: "Natalia", apellido: "Ader" } }),
     ).toBe("Tenés el rol de Superadministrador delegado por Natalia Ader hasta el 31/01/2027 19:00.")
+  })
+})
+
+describe("límites del delegado en la interfaz (SPEC-13 v1.0.2, RN-116)", () => {
+  const delegacion = { vence_en: "2026-12-18T23:59:00-03:00", delegante: null }
+  const delegado = { id: 5, rol: "SUPERADMIN" as const, delegacion }
+  const titular = { id: 1, rol: "SUPERADMIN" as const, delegacion: null }
+
+  it("el delegado no gestiona otras cuentas SUPERADMIN, sí la propia y las demás", () => {
+    expect(delegadoNoGestiona(delegado, { id: 1, rol: "SUPERADMIN" })).toBe(true)
+    expect(delegadoNoGestiona(delegado, { id: 5, rol: "SUPERADMIN" })).toBe(false)
+    expect(delegadoNoGestiona(delegado, { id: 9, rol: "ADMIN_LOCAL" })).toBe(false)
+    expect(delegadoNoGestiona(titular, { id: 2, rol: "SUPERADMIN" })).toBe(false)
+  })
+
+  it("el delegado no ofrece el rol SUPERADMIN, salvo que la cuenta ya lo tenga", () => {
+    const roles = ["ESTUDIANTE", "DOCENTE", "ADMIN_LOCAL", "SUPERADMIN"] as const
+    expect(rolesAsignables(delegado, [...roles])).toEqual(["ESTUDIANTE", "DOCENTE", "ADMIN_LOCAL"])
+    expect(rolesAsignables(delegado, [...roles], "SUPERADMIN")).toEqual([...roles])
+    expect(rolesAsignables(titular, [...roles])).toEqual([...roles])
   })
 })
