@@ -1,6 +1,7 @@
 import { apiRequest } from "../../../lib/api"
 import type { UsuarioPublicoDTO } from "../../auth/types"
 import type {
+  DelegacionDTO,
   DisciplinaDTO,
   DisciplinaPropiaDTO,
   LlamadoDTO,
@@ -73,3 +74,17 @@ export const obtenerDisciplina = (id: number) => apiRequest<DisciplinaDTO>(`${BA
 
 /** Historial propio, sin datos de quien registró cada llamado (P6). */
 export const obtenerMiDisciplina = () => apiRequest<DisciplinaPropiaDTO>(`${BASE}/me/disciplina`)
+
+// ─── Delegación del Superadministrador (GLO-01, SPEC-13 §6.3) ─────────────────
+
+/** Sólo un titular, en un Administrador Local activo (RN-112). `vence_en` con zona. */
+export const delegarRol = (delegado_id: number, vence_en: string, motivo?: string) =>
+  apiRequest<DelegacionDTO>(`${BASE}/delegaciones`, {
+    method: "POST",
+    json: { delegado_id, vence_en, ...(motivo ? { motivo } : {}) },
+  })
+
+export const revocarDelegacion = (id: number) =>
+  apiRequest<DelegacionDTO>(`${BASE}/delegaciones/${id}/revocacion`, { method: "POST" })
+
+export const listarDelegaciones = () => apiRequest<DelegacionDTO[]>(`${BASE}/delegaciones`)
