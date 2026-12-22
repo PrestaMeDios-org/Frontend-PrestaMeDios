@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Avatar } from "../../../components/ui/Avatar"
 import { Button } from "../../../components/ui/Button"
 import { Alert, Card, Grid, TextField } from "../../../components/ui/Form"
@@ -9,7 +9,9 @@ import { ChangePasswordForm } from "../../auth/pages/ChangePasswordForm"
 import { ESTADO_LABEL, iniciales, ROL_LABEL } from "../../auth/roles"
 import { FOTO_ACCEPT, FOTO_MAX_MB, validarFoto } from "../services/foto"
 import { validarCambioTelefono } from "../services/telefono"
-import { quitarFoto, subirFoto } from "../services/usersApi"
+import { obtenerMiDisciplina, quitarFoto, subirFoto } from "../services/usersApi"
+import { ListasDisciplina, ResumenDisciplina } from "../components/DisciplinaPanel"
+import type { DisciplinaPropiaDTO } from "../types"
 import { useConfirmar } from "../../../components/ui/Dialogo"
 
 /** Mi perfil (USR-03, SPEC-02 UC-10/UC-11): datos protegidos en sólo lectura. */
@@ -103,8 +105,32 @@ export function ProfilePage() {
         </div>
       </Card>
 
+      {usuario.rol === "ESTUDIANTE" && <MiDisciplina />}
+
       <CerrarSesiones />
     </div>
+  )
+}
+
+/** "Mi historial disciplinario" del estudiante (USR-09, SPEC-13 §5.7), en sólo lectura. */
+function MiDisciplina() {
+  const [d, setD] = useState<DisciplinaPropiaDTO | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    obtenerMiDisciplina()
+      .then(setD)
+      .catch((e) => setError(mensajeDeError(e, "No se pudo cargar tu historial disciplinario.")))
+  }, [])
+  return (
+    <Card title="Mi historial disciplinario">
+      {error && <Alert>{error}</Alert>}
+      {d && (
+        <>
+          <ResumenDisciplina d={d} />
+          <ListasDisciplina d={d} />
+        </>
+      )}
+    </Card>
   )
 }
 

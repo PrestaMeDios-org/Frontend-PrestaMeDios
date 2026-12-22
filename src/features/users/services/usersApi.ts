@@ -1,6 +1,12 @@
 import { apiRequest } from "../../../lib/api"
 import type { UsuarioPublicoDTO } from "../../auth/types"
 import type {
+  DisciplinaDTO,
+  DisciplinaPropiaDTO,
+  FaltaDTO,
+  LlamadoDTO,
+  ResultadoFaltaDTO,
+  ResultadoLlamadoDTO,
   EstadoDestino,
   FiltrosDirectorio,
   PaginaUsuariosDTO,
@@ -47,3 +53,36 @@ export const subirFoto = (archivo: File) => {
 }
 
 export const quitarFoto = () => apiRequest<UsuarioPublicoDTO>(`${AUTH}/me/foto`, { method: "DELETE" })
+
+// ─── Sanciones (USR-09, SPEC-13 §5.3) ─────────────────────────────────────────
+
+/** Registra un llamado; puede crear una falta o suspender la cuenta (RN-101, RN-104). */
+export const registrarLlamado = (id: number, motivo: string, orden_id?: number) =>
+  apiRequest<ResultadoLlamadoDTO>(`${BASE}/${id}/llamados`, {
+    method: "POST",
+    json: { motivo, ...(orden_id ? { orden_id } : {}) },
+  })
+
+/** Anula un llamado pendiente (RN-106). */
+export const anularLlamado = (id: number, llamadoId: number, motivo: string) =>
+  apiRequest<LlamadoDTO>(`${BASE}/${id}/llamados/${llamadoId}/anulacion`, { method: "PATCH", json: { motivo } })
+
+/** Registra una falta directa por rotura o pérdida; puede suspender la cuenta (RN-137, RN-104). */
+export const registrarFalta = (id: number, motivo: string, orden_id?: number) =>
+  apiRequest<ResultadoFaltaDTO>(`${BASE}/${id}/faltas`, {
+    method: "POST",
+    json: { motivo, ...(orden_id ? { orden_id } : {}) },
+  })
+
+/** Anula una falta directa vigente (RN-138). */
+export const anularFalta = (id: number, faltaId: number, motivo: string) =>
+  apiRequest<FaltaDTO>(`${BASE}/${id}/faltas/${faltaId}/anulacion`, { method: "PATCH", json: { motivo } })
+
+/** Suspensión decidida, con una falta vigente (RN-103). */
+export const suspenderPorSancion = (id: number, motivo: string) =>
+  apiRequest<UsuarioDetalleDTO>(`${BASE}/${id}/sanciones/suspender`, { method: "POST", json: { motivo } })
+
+export const obtenerDisciplina = (id: number) => apiRequest<DisciplinaDTO>(`${BASE}/${id}/disciplina`)
+
+/** Historial propio, sin datos de quien registró cada llamado (P6). */
+export const obtenerMiDisciplina = () => apiRequest<DisciplinaPropiaDTO>(`${BASE}/me/disciplina`)

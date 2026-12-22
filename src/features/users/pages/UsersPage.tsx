@@ -26,9 +26,12 @@ import type {
   Sede,
   UsuarioAdminUpdateDTO,
   UsuarioDetalleDTO,
+  UsuarioDirectorioDTO,
   UsuarioResumenDTO,
 } from "../types"
 import { usePedirTexto } from "../../../components/ui/Dialogo"
+import { DisciplinaPanel } from "../components/DisciplinaPanel"
+import { Semaforo } from "../components/Semaforo"
 
 const POR_PAGINA = 20
 const ROLES: RolUsuario[] = ["ESTUDIANTE", "DOCENTE", "ADMIN_LOCAL", "SUPERADMIN"]
@@ -266,6 +269,7 @@ export function UsersPage() {
             <EditarUsuario
               usuario={editando}
               onCancelar={() => setEditando(null)}
+              onCambioDisciplina={() => cargar()}
               onGuardado={(u) => {
                 setEditando(null)
                 setAviso(`Cambios guardados para ${u.nombre} ${u.apellido}.`)
@@ -393,7 +397,7 @@ function TablaUsuarios({
   puedeGestionar,
   actorId,
 }: {
-  items: UsuarioResumenDTO[]
+  items: UsuarioDirectorioDTO[]
   mostrarSede: boolean
   onAccion: (u: UsuarioResumenDTO, a: Accion) => void
   onEditar: (id: number) => void
@@ -438,6 +442,7 @@ function TablaUsuarios({
             <th style={th}>Rol</th>
             {mostrarSede && <th style={th}>Sede</th>}
             <th style={th}>Estado</th>
+            <th style={th}>Disciplina</th>
             <th style={th}>Acciones</th>
           </tr>
         </thead>
@@ -480,6 +485,14 @@ function TablaUsuarios({
                 {mostrarSede && <td style={td}>{u.sede ?? "Ambas"}</td>}
                 <td style={td}>
                   <Badge label={ESTADO_LABEL[u.estado]} {...colorEstado(C, u.estado)} />
+                </td>
+                <td style={td}>
+                  {/* SPEC-13 RN-107: sólo estudiantes */}
+                  {u.estado_disciplinario ? (
+                    <Semaforo valor={u.estado_disciplinario} />
+                  ) : (
+                    <span style={{ opacity: 0.5, fontSize: 12 }}>—</span>
+                  )}
                 </td>
                 <td style={td}>
                   {gestionable ? (
@@ -599,10 +612,12 @@ function EditarUsuario({
   usuario,
   onCancelar,
   onGuardado,
+  onCambioDisciplina,
 }: {
   usuario: UsuarioDetalleDTO
   onCancelar: () => void
   onGuardado: (u: UsuarioDetalleDTO) => void
+  onCambioDisciplina: () => void
 }) {
   const actor = useUsuario()
   const esSuper = actor.rol === "SUPERADMIN"
@@ -660,59 +675,65 @@ function EditarUsuario({
   }
 
   return (
-    <Card title={`Editar: ${usuario.apellido}, ${usuario.nombre}`}>
-      {error && <Alert>{error}</Alert>}
-      {avisoFoto && <Alert tipo="ok">{avisoFoto}</Alert>}
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <Avatar fotoId={fotoId} initials={iniciales(usuario.nombre, usuario.apellido)} size={56} radius={28} />
-        {fotoId && puedeQuitarFoto && (
-          <Button variant="ghost" onClick={quitarFoto}>
-            Quitar foto
-          </Button>
+    <>
+      <Card title={`Editar: ${usuario.apellido}, ${usuario.nombre}`}>
+        {error && <Alert>{error}</Alert>}
+        {avisoFoto && <Alert tipo="ok">{avisoFoto}</Alert>}
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <Avatar fotoId={fotoId} initials={iniciales(usuario.nombre, usuario.apellido)} size={56} radius={28} />
+          {fotoId && puedeQuitarFoto && (
+            <Button variant="ghost" onClick={quitarFoto}>
+              Quitar foto
+            </Button>
+          )}
+        </div>
+        {usuario.motivo_estado && (
+          <Alert tipo="info">
+            Último motivo de cambio de estado: {usuario.motivo_estado}
+            {usuario.suspendido_hasta && ` (suspendida hasta ${new Date(usuario.suspendido_hasta).toLocaleDateString()})`}
+          </Alert>
         )}
-      </div>
-      {usuario.motivo_estado && (
-        <Alert tipo="info">
-          Último motivo de cambio de estado: {usuario.motivo_estado}
-          {usuario.suspendido_hasta && ` (suspendida hasta ${new Date(usuario.suspendido_hasta).toLocaleDateString()})`}
-        </Alert>
-      )}
-      <Grid>
-        <TextField label="Nombre" value={d.nombre} onChange={set("nombre")} error={campos.nombre} />
-        <TextField label="Apellido" value={d.apellido} onChange={set("apellido")} error={campos.apellido} />
-        <TextField label="DNI" value={d.dni} onChange={set("dni")} error={campos.dni} />
-        <TextField label="Email" type="email" value={d.email} onChange={set("email")} error={campos.email} />
-        <TextField label="Teléfono" value={d.telefono} onChange={set("telefono")} error={campos.telefono} />
-        <SelectField<RolUsuario>
-          label="Rol"
-          value={d.rol}
-          onChange={set("rol")}
-          options={roles.map((r) => ({ value: r, label: ROL_LABEL[r] }))}
-        />
-        {esSuper && d.rol !== "SUPERADMIN" && (
-          <SelectField<Sede>
-            label="Sede"
-            value={d.sede ?? "Ushuaia"}
-            onChange={(v) => set("sede")(v)}
-            options={SEDES.map((s) => ({ value: s, label: s }))}
+        <Grid>
+          <TextField label="Nombre" value={d.nombre} onChange={set("nombre")} error={campos.nombre} />
+          <TextField label="Apellido" value={d.apellido} onChange={set("apellido")} error={campos.apellido} />
+          <TextField label="DNI" value={d.dni} onChange={set("dni")} error={campos.dni} />
+          <TextField label="Email" type="email" value={d.email} onChange={set("email")} error={campos.email} />
+          <TextField label="Teléfono" value={d.telefono} onChange={set("telefono")} error={campos.telefono} />
+          <SelectField<RolUsuario>
+            label="Rol"
+            value={d.rol}
+            onChange={set("rol")}
+            options={roles.map((r) => ({ value: r, label: ROL_LABEL[r] }))}
           />
-        )}
-        <TextField
-          label="Restablecer contraseña (opcional)"
-          type="password"
-          value={d.password_nueva}
-          onChange={set("password_nueva")}
-          error={d.password_nueva ? errorPassword(d.password_nueva) : campos.password_nueva}
-          hint="La persona deberá cambiarla al ingresar."
-          autoComplete="new-password"
-        />
-      </Grid>
-      <div style={{ display: "flex", gap: 8 }}>
-        <Button onClick={guardar}>Guardar</Button>
-        <Button variant="ghost" onClick={onCancelar}>
-          Cancelar
-        </Button>
-      </div>
-    </Card>
+          {esSuper && d.rol !== "SUPERADMIN" && (
+            <SelectField<Sede>
+              label="Sede"
+              value={d.sede ?? "Ushuaia"}
+              onChange={(v) => set("sede")(v)}
+              options={SEDES.map((s) => ({ value: s, label: s }))}
+            />
+          )}
+          <TextField
+            label="Restablecer contraseña (opcional)"
+            type="password"
+            value={d.password_nueva}
+            onChange={set("password_nueva")}
+            error={d.password_nueva ? errorPassword(d.password_nueva) : campos.password_nueva}
+            hint="La persona deberá cambiarla al ingresar."
+            autoComplete="new-password"
+          />
+        </Grid>
+        <div style={{ display: "flex", gap: 8 }}>
+          <Button onClick={guardar}>Guardar</Button>
+          <Button variant="ghost" onClick={onCancelar}>
+            Cancelar
+          </Button>
+        </div>
+      </Card>
+      {usuario.rol === "ESTUDIANTE" && (
+        // SPEC-13 §5.7: la ficha del estudiante suma su historial disciplinario (USR-09)
+        <DisciplinaPanel key={usuario.id} usuarioId={usuario.id} estadoCuenta={usuario.estado} onCambio={onCambioDisciplina} />
+      )}
+    </>
   )
 }
