@@ -17,7 +17,7 @@ import {
 import { delegarRol, listarDelegaciones, revocarDelegacion } from "../services/usersApi"
 import type { DelegacionDTO, UsuarioDetalleDTO } from "../types"
 
-const MAX_DIAS_POR_DEFECTO = 60
+const MAX_DIAS_POR_DEFECTO = 90
 
 /**
  * "Delegar mi rol" en la ficha de un Administrador Local, sólo para titulares
