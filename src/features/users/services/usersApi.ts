@@ -4,7 +4,9 @@ import type {
   DelegacionDTO,
   DisciplinaDTO,
   DisciplinaPropiaDTO,
+  FaltaDTO,
   LlamadoDTO,
+  ResultadoFaltaDTO,
   ResultadoLlamadoDTO,
   EstadoDestino,
   FiltrosDirectorio,
@@ -65,6 +67,17 @@ export const registrarLlamado = (id: number, motivo: string, orden_id?: number) 
 /** Anula un llamado pendiente (RN-106). */
 export const anularLlamado = (id: number, llamadoId: number, motivo: string) =>
   apiRequest<LlamadoDTO>(`${BASE}/${id}/llamados/${llamadoId}/anulacion`, { method: "PATCH", json: { motivo } })
+
+/** Registra una falta directa por rotura o pérdida; puede suspender la cuenta (RN-137, RN-104). */
+export const registrarFalta = (id: number, motivo: string, orden_id?: number) =>
+  apiRequest<ResultadoFaltaDTO>(`${BASE}/${id}/faltas`, {
+    method: "POST",
+    json: { motivo, ...(orden_id ? { orden_id } : {}) },
+  })
+
+/** Anula una falta directa vigente (RN-138). */
+export const anularFalta = (id: number, faltaId: number, motivo: string) =>
+  apiRequest<FaltaDTO>(`${BASE}/${id}/faltas/${faltaId}/anulacion`, { method: "PATCH", json: { motivo } })
 
 /** Suspensión decidida, con una falta vigente (RN-103). */
 export const suspenderPorSancion = (id: number, motivo: string) =>
