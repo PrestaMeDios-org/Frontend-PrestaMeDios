@@ -2,7 +2,14 @@
 // La lógica vive en el backend; acá sólo se decide qué mostrar.
 import { ZONA_LAB } from "../../../lib/fechas"
 import type { EstadoCuenta } from "../../auth/types"
-import type { EstadoDisciplinarioDTO, EstadoLlamado, ResultadoLlamadoDTO, Semaforo } from "../types"
+import type {
+  EstadoDisciplinarioDTO,
+  EstadoLlamado,
+  FaltaPropiaDTO,
+  ResultadoFaltaDTO,
+  ResultadoLlamadoDTO,
+  Semaforo,
+} from "../types"
 
 export const SEMAFORO_LABEL: Record<Semaforo, string> = {
   verde: "Sin sanciones",
@@ -67,3 +74,33 @@ export function avisoDeLlamado(r: ResultadoLlamadoDTO): { tipo: "ok" | "info"; t
   const { llamados_pendientes: n, llamados_por_falta: max } = r.estado_disciplinario
   return { tipo: "ok", texto: `Llamado registrado (${n} de ${max} antes de una falta).` }
 }
+
+/** Aviso al registrar una rotura o pérdida: es una falta directa, y puede suspender (AC-197). */
+export function avisoDeFalta(r: ResultadoFaltaDTO): { tipo: "ok" | "info"; texto: string } {
+  if (r.suspendido_hasta)
+    return {
+      tipo: "info",
+      texto:
+        `Falta directa registrada. La cuenta quedó suspendida automáticamente ` +
+        `hasta el ${fechaLab(r.suspendido_hasta)}.`,
+    }
+  const { semaforo, faltas_vigentes: n, faltas_para_suspension: max } = r.estado_disciplinario
+  return {
+    tipo: "info",
+    texto:
+      `Falta directa registrada (${n} de ${max} para la suspensión automática). ` +
+      (semaforo === "rojo"
+        ? "La cuenta ya estaba suspendida: la suspensión no se extiende."
+        : "Ya podés suspender la cuenta si corresponde."),
+  }
+}
+
+/** Situación de una falta en el historial (RN-102, RN-138). */
+export function estadoDeFalta(f: Pick<FaltaPropiaDTO, "vigente" | "usada_en_suspension_en" | "anulada_en">): string {
+  if (f.anulada_en) return "Anulada"
+  if (f.usada_en_suspension_en) return "Usada en una suspensión automática"
+  return f.vigente ? "Vigente" : "De un año anterior"
+}
+
+/** Sólo una falta directa (con motivo) y vigente se anula (RN-138). */
+export const puedeAnularFalta = (f: Pick<FaltaPropiaDTO, "vigente" | "motivo">) => f.vigente && f.motivo !== null

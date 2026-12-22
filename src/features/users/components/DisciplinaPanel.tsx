@@ -6,19 +6,30 @@ import { mensajeDeError } from "../../../lib/api"
 import { useC } from "../../../theme"
 import type { EstadoCuenta } from "../../auth/types"
 import {
+  avisoDeFalta,
   avisoDeLlamado,
   ESTADO_LLAMADO_LABEL,
+  estadoDeFalta,
   fechaLab,
+  puedeAnularFalta,
   puedeSuspender,
   resumenDisciplina,
 } from "../services/disciplina"
-import { anularLlamado, obtenerDisciplina, registrarLlamado, suspenderPorSancion } from "../services/usersApi"
-import type { DisciplinaDTO, LlamadoPropioDTO } from "../types"
+import {
+  anularFalta,
+  anularLlamado,
+  obtenerDisciplina,
+  registrarFalta,
+  registrarLlamado,
+  suspenderPorSancion,
+} from "../services/usersApi"
+import type { DisciplinaDTO, DisciplinaPropiaDTO } from "../types"
 import { Semaforo } from "./Semaforo"
 
 /**
  * Ficha disciplinaria de un estudiante para administradores (USR-09, SPEC-13 §5.7):
- * semáforo, registrar y anular llamados, faltas, suspensiones y "Suspender" con falta vigente.
+ * semáforo, registrar y anular llamados y faltas directas (rotura o pérdida), suspensiones y
+ * "Suspender" con falta vigente.
  */
 export function DisciplinaPanel({
   usuarioId,
@@ -44,8 +55,8 @@ export function DisciplinaPanel({
   }, [usuarioId])
   useEffect(cargar, [cargar])
 
-  const pedirMotivo = (titulo: string, aceptar: string) =>
-    pedirTexto({ titulo, etiqueta: "Motivo", aceptar, minimo: 3 })
+  const pedirMotivo = (titulo: string, aceptar: string, etiqueta = "Motivo") =>
+    pedirTexto({ titulo, etiqueta, aceptar, minimo: 3 })
 
   const accion = async (hacer: () => Promise<void>) => {
     setError(null)
@@ -69,6 +80,29 @@ export function DisciplinaPanel({
       const r = await registrarLlamado(usuarioId, motivo)
       if (r.suspendido_hasta) setEstado("SUSPENDIDO")
       setAviso(avisoDeLlamado(r))
+    })
+  }
+
+  const registrarRotura = async () => {
+    const motivo = await pedirMotivo(
+      "Registrar rotura o pérdida",
+      "Registrar falta",
+      "Es una falta directa, sin llamados previos. ¿Qué equipo se rompió o se perdió?",
+    )
+    if (!motivo) return
+    await accion(async () => {
+      const r = await registrarFalta(usuarioId, motivo)
+      if (r.suspendido_hasta) setEstado("SUSPENDIDO")
+      setAviso(avisoDeFalta(r))
+    })
+  }
+
+  const anularUnaFalta = async (faltaId: number) => {
+    const motivo = await pedirMotivo("Anular falta directa", "Anular")
+    if (!motivo) return
+    await accion(async () => {
+      await anularFalta(usuarioId, faltaId, motivo)
+      setAviso({ tipo: "ok", texto: "Falta anulada. Ya no cuenta para la suspensión." })
     })
   }
 
@@ -107,13 +141,20 @@ export function DisciplinaPanel({
             <Button onClick={registrar} disabled={ocupado}>
               Registrar llamado de atención
             </Button>
+            <Button variant="ghost" onClick={registrarRotura} disabled={ocupado}>
+              Registrar rotura o pérdida
+            </Button>
             {puedeSuspender(disciplina, estado) && (
               <Button variant="ghost" onClick={suspender} disabled={ocupado}>
                 Suspender
               </Button>
             )}
           </div>
-          <ListasDisciplina d={disciplina} onAnular={ocupado ? undefined : anular} />
+          <ListasDisciplina
+            d={disciplina}
+            onAnular={ocupado ? undefined : anular}
+            onAnularFalta={ocupado ? undefined : anularUnaFalta}
+          />
         </>
       )}
     </Card>
@@ -121,7 +162,7 @@ export function DisciplinaPanel({
 }
 
 /** Semáforo, contadores y suspensión vigente; compartido con "Mi historial disciplinario". */
-export function ResumenDisciplina({ d }: { d: DisciplinaDTO<LlamadoPropioDTO> }) {
+export function ResumenDisciplina({ d }: { d: DisciplinaPropiaDTO }) {
   return (
     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
       <Semaforo valor={d.semaforo} />
@@ -131,13 +172,18 @@ export function ResumenDisciplina({ d }: { d: DisciplinaDTO<LlamadoPropioDTO> })
   )
 }
 
-/** Llamados, faltas y suspensiones. Con `onAnular`, los pendientes muestran "Anular". */
+/**
+ * Llamados, faltas y suspensiones. Con `onAnular` y `onAnularFalta`, los llamados pendientes y
+ * las faltas directas vigentes muestran "Anular".
+ */
 export function ListasDisciplina({
   d,
   onAnular,
+  onAnularFalta,
 }: {
-  d: DisciplinaDTO<LlamadoPropioDTO>
+  d: DisciplinaPropiaDTO
   onAnular?: (llamadoId: number) => void
+  onAnularFalta?: (faltaId: number) => void
 }) {
   const C = useC()
   const item: CSSProperties = {
@@ -189,11 +235,19 @@ export function ListasDisciplina({
       ) : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {d.faltas.map((f) => (
-            <li key={f.id} style={item}>
+            <li key={f.id} style={{ ...item, opacity: f.anulada_en ? 0.6 : 1 }}>
               <TextoTenue>{fechaLab(f.creada_en)}</TextoTenue>
-              <span>
-                {f.vigente ? "Vigente" : f.usada_en_suspension_en ? "Usada en una suspensión automática" : "Vencida"}
+              <span style={{ flex: 1, minWidth: 180 }}>
+                {f.motivo ? `Rotura o pérdida: ${f.motivo}` : "Por acumulación de llamados"}
+                {f.orden_id && <TextoTenue> · Solicitud N° {f.orden_id}</TextoTenue>}
+                {f.motivo_anulacion && <TextoTenue> · Anulada: {f.motivo_anulacion}</TextoTenue>}
               </span>
+              <TextoTenue>{estadoDeFalta(f)}</TextoTenue>
+              {onAnularFalta && puedeAnularFalta(f) && (
+                <Button variant="ghost" onClick={() => onAnularFalta(f.id)}>
+                  Anular
+                </Button>
+              )}
             </li>
           ))}
         </ul>

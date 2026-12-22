@@ -79,11 +79,22 @@ export interface LlamadoDTO extends LlamadoPropioDTO {
   anulado_por_id: number | null
 }
 
-export interface FaltaDTO {
+export interface FaltaPropiaDTO {
   id: number
   creada_en: string
   usada_en_suspension_en: string | null
+  /** Sólo en una falta directa (rotura o pérdida, RN-137); `null` si la formaron llamados. */
+  motivo: string | null
+  orden_id: number | null
+  anulada_en: string | null
+  motivo_anulacion: string | null
+  /** Cuenta para la suspensión: sin usar, sin anular y del año en curso (RN-102). */
   vigente: boolean
+}
+
+export interface FaltaDTO extends FaltaPropiaDTO {
+  registrado_por_id: number | null
+  anulada_por_id: number | null
 }
 
 export interface SuspensionSancionDTO {
@@ -100,14 +111,24 @@ export interface EstadoDisciplinarioDTO {
   faltas_para_suspension: number
 }
 
-export interface DisciplinaDTO<L extends LlamadoPropioDTO = LlamadoDTO> extends EstadoDisciplinarioDTO {
+export interface DisciplinaDTO<
+  L extends LlamadoPropioDTO = LlamadoDTO,
+  F extends FaltaPropiaDTO = FaltaDTO,
+> extends EstadoDisciplinarioDTO {
   suspendido_hasta: string | null
   llamados: L[]
-  faltas: FaltaDTO[]
+  faltas: F[]
   suspensiones: SuspensionSancionDTO[]
 }
 
-export type DisciplinaPropiaDTO = DisciplinaDTO<LlamadoPropioDTO>
+export type DisciplinaPropiaDTO = DisciplinaDTO<LlamadoPropioDTO, FaltaPropiaDTO>
+
+export interface ResultadoFaltaDTO {
+  falta: FaltaDTO
+  /** Fin de la suspensión automática que disparó esta falta, si la hubo (RN-104). */
+  suspendido_hasta: string | null
+  estado_disciplinario: EstadoDisciplinarioDTO
+}
 
 export interface ResultadoLlamadoDTO {
   llamado: LlamadoDTO
