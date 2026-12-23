@@ -34,9 +34,10 @@ describe("obtenerDatosSedes (SPEC-09 §4.5, AC-122)", () => {
 })
 
 describe("correo de contacto (RN-80)", () => {
-  it("reconoce sólo las claves contacto.<sede>.email", () => {
+  it("reconoce los correos de cada sede y el general (RN-139)", () => {
     expect(esCorreoContacto("contacto.ushuaia.email")).toBe(true)
     expect(esCorreoContacto("contacto.rio_grande.email")).toBe(true)
+    expect(esCorreoContacto("contacto.general.email")).toBe(true)
     expect(esCorreoContacto("horario.ushuaia.apertura")).toBe(false)
     expect(esCorreoContacto("contacto.email")).toBe(false)
   })

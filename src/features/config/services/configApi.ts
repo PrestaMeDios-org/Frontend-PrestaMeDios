@@ -18,7 +18,7 @@ const BASE = "/api/v1/config/parametros"
 export const obtenerDatosSedes = async (signal?: AbortSignal): Promise<DatosSede[]> =>
   (await apiRequest<DatosSedeDTO[]>("/api/v1/config/sedes", { signal })).map(aDatosSede)
 
-/** Claves `contacto.<sede>.email`: se editan como correo (SPEC-09 RN-80). */
+/** Claves `contacto.<sede>.email` y `contacto.general.email`: se editan como correo (SPEC-09 RN-80, RN-139). */
 export const esCorreoContacto = (clave: string) => /^contacto\.[a-z][a-z0-9_]*\.email$/.test(clave)
 
 /** Validación en línea; la definitiva la hace el backend con `email-validator`. */
