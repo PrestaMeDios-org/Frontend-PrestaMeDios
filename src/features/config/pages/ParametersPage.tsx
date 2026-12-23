@@ -12,21 +12,22 @@ import {
   historialParametro,
   listarParametros,
 } from "../services/configApi"
+import { puedeEditarParametro } from "../services/permisos"
 import type { ParametroDTO, ParametroHistorialDTO, ValorParametro } from "../types"
 
 const mostrar = (v: ValorParametro) => (typeof v === "boolean" ? (v ? "Sí" : "No") : String(v))
 
-/** El correo de contacto de una sede arranca vacío: "sin configurar" (SPEC-09 D-05). */
+/** Los correos de contacto (de cada sede y general) arrancan vacíos: "sin configurar" (SPEC-09 D-05). */
 const SIN_CONFIGURAR = "Sin configurar"
 
 /**
- * Panel de Parámetros Globales (GLO-03): el SUPERADMIN edita; el ADMIN_LOCAL consulta.
+ * Panel de Parámetros Globales (GLO-03): el SUPERADMIN edita todo; el ADMIN_LOCAL, sólo
+ * el horario de su sede (SPEC-09 RN-85), y consulta el resto.
  * Desde SPEC-09 el horario y el correo de contacto se cargan por sede; las claves
  * globales de horario quedan obsoletas y sin edición (`editable = false`).
  */
 export function ParametersPage() {
   const usuario = useUsuario()
-  const puedeEditar = usuario.rol === "SUPERADMIN"
   const [parametros, setParametros] = useState<ParametroDTO[]>([])
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -44,7 +45,13 @@ export function ParametersPage() {
 
   return (
     <div style={{ padding: "24px 28px", flex: 1, overflowY: "auto", display: "grid", gap: 16, alignContent: "start" }}>
-      {!puedeEditar && <Alert tipo="info">Sólo el Superadministrador puede modificar estos valores.</Alert>}
+      {usuario.rol !== "SUPERADMIN" && (
+        <Alert tipo="info">
+          {usuario.rol === "ADMIN_LOCAL" && usuario.sede
+            ? `Podés modificar el horario de tu sede (${usuario.sede}). El resto de los valores sólo los modifica el Superadministrador.`
+            : "Sólo el Superadministrador puede modificar estos valores."}
+        </Alert>
+      )}
       {error && <Alert>{error}</Alert>}
       {aviso && <Alert tipo="ok">{aviso}</Alert>}
       <Card title="Reglas operativas del laboratorio">
@@ -53,7 +60,7 @@ export function ParametersPage() {
             <FilaParametro
               key={p.clave}
               parametro={p}
-              puedeEditar={puedeEditar && p.editable}
+              puedeEditar={puedeEditarParametro(usuario, p)}
               onGuardado={(nuevo) => {
                 setError(null)
                 setParametros((prev) => prev.map((x) => (x.clave === nuevo.clave ? nuevo : x)))
