@@ -69,12 +69,14 @@ const ACCIONES: Record<EstadoCuenta, Accion[]> = {
 }
 
 /** Gestión de usuarios: bandeja de pendientes y directorio (USR-04, USR-05, GLO-01). */
-export function UsersPage() {
+export function UsersPage({ abrirId = null }: { abrirId?: number | null }) {
   const actor = useUsuario()
   const { sedeVista } = useSede()
   const esSuper = actor.rol === "SUPERADMIN"
   const C = useC()
-  const [pestana, setPestana] = useState<"pendientes" | "directorio" | "nueva" | "delegaciones">("pendientes")
+  const [pestana, setPestana] = useState<"pendientes" | "directorio" | "nueva" | "delegaciones">(
+    abrirId === null ? "pendientes" : "directorio",
+  )
   const [rol, setRol] = useState<RolUsuario | "">("")
   const [estado, setEstado] = useState<EstadoCuenta | "">("")
   const [q, setQ] = useState("")
@@ -170,6 +172,27 @@ export function UsersPage() {
       setError(mensajeDeError(e))
     }
   }
+
+  const puedeGestionar = useCallback(
+    (u: { rol: RolUsuario }) => esSuper || (u.rol !== "ADMIN_LOCAL" && u.rol !== "SUPERADMIN"),
+    [esSuper],
+  )
+
+  // Ficha pedida desde otra pantalla (auditoría, SPEC-14 §6.4), con los permisos de la tabla.
+  useEffect(() => {
+    if (abrirId === null) return
+    let vigente = true
+    obtenerUsuario(abrirId)
+      .then((u) => {
+        if (!vigente) return
+        if (u.id !== actor.id && puedeGestionar(u)) setEditando(u)
+        else setError(`No podés editar la cuenta de ${u.nombre} ${u.apellido} desde acá.`)
+      })
+      .catch((e) => vigente && setError(mensajeDeError(e)))
+    return () => {
+      vigente = false
+    }
+  }, [abrirId, actor.id, puedeGestionar])
 
   const items = pagina?.items ?? []
   const total = pagina?.total ?? 0
@@ -305,7 +328,7 @@ export function UsersPage() {
                 mostrarSede={sedeVista === null}
                 onAccion={ejecutar}
                 onEditar={abrirEdicion}
-                puedeGestionar={(u) => esSuper || (u.rol !== "ADMIN_LOCAL" && u.rol !== "SUPERADMIN")}
+                puedeGestionar={puedeGestionar}
                 actorId={actor.id}
               />
             )}
