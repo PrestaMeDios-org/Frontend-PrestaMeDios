@@ -165,7 +165,7 @@ export function Sidebar({
     admin: [
       {
         key: "admin-dashboard",
-        label: "Historial Solicitudes",
+        label: "Auditoría",
         icon: (
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <rect
@@ -364,13 +364,12 @@ export function Sidebar({
         items: [
           fa("admin-validations"),
           fa("deliveries"),
-          fa("admin-dashboard"),
           fa("admin-calendar"),
         ],
       },
       {
         group: "ADMINISTRACIÓN",
-        items: [fa("admin-stock"), fa("users"), fa("parameters"), fa("notes")],
+        items: [fa("admin-stock"), fa("users"), fa("parameters"), fa("notes"), fa("admin-dashboard")],
       },
     ],
   }

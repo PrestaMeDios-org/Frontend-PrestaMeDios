@@ -19,6 +19,7 @@ import { UsersPage } from "./features/users/pages/UsersPage"
 import { AvisoTelefono } from "./features/users/components/AvisoTelefono"
 import { FranjaDelegacion } from "./features/users/components/FranjaDelegacion"
 import { necesitaTelefono } from "./features/users/services/telefono"
+import { AuditoriaPage } from "./features/audit/pages/AuditoriaPage"
 import { ParametersPage } from "./features/config/pages/ParametersPage"
 import { NotasPage } from "./features/notes/pages/NotasPage"
 import { NewsPage } from "./features/notifications/pages/NewsPage"
@@ -53,8 +54,8 @@ const TITLES: Record<Screen, { title: string; subtitle?: string }> = {
     subtitle: "Solicitudes aprobadas · Retiros y devoluciones",
   },
   "admin-dashboard": {
-    title: "Historial de Solicitudes",
-    subtitle: "Registro completo de préstamos",
+    title: "Auditoría",
+    subtitle: "Movimientos del sistema",
   },
   "admin-validations": {
     title: "Bandeja de Validaciones",
@@ -162,6 +163,12 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
   const { sedeVista, puedeElegir, setSedeVista } = useSede()
   const role = uiRole(usuario.rol)
   const [screen, setScreen] = useState<Screen>("catalog")
+  // Ficha a abrir al llegar a "Gestión de Usuarios" desde la auditoría (SPEC-14 §6.4).
+  const [usuarioAAbrir, setUsuarioAAbrir] = useState<number | null>(null)
+  const irA = (s: Screen) => {
+    setUsuarioAAbrir(null)
+    setScreen(s)
+  }
   const carrito = useCarrito()
   const [carritoAbierto, setCarritoAbierto] = useState(false)
   const manual = useManualDeUso(usuario.rol) // MOMENTÁNEO (SPEC-10, RN-U02): manual de uso
@@ -176,7 +183,7 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
     <MainLayout
       role={role}
       screen={visible}
-      onNavigate={setScreen}
+      onNavigate={irA}
       user={{
         initials: iniciales(usuario.nombre, usuario.apellido),
         name: `${usuario.nombre} ${usuario.apellido}`,
@@ -236,16 +243,24 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
       {visible === "admin-stock" && <StockPage />}
       {visible === "spaces" && <SpacesPage key={sedeVista ?? "ambas"} role={role} />}
       {visible === "profile" && <ProfilePage />}
-      {visible === "users" && <UsersPage />}
+      {visible === "users" && <UsersPage key={usuarioAAbrir ?? "todos"} abrirId={usuarioAAbrir} />}
       {visible === "parameters" && <ParametersPage />}
       {visible === "news" && <NewsPage />}
       {visible === "notes" && esAdmin(usuario.rol) && <NotasPage />}
+      {visible === "admin-dashboard" && esAdmin(usuario.rol) && (
+        <AuditoriaPage
+          onAbrirUsuario={(id) => {
+            setUsuarioAAbrir(id)
+            setScreen("users")
+          }}
+        />
+      )}
 
       {/*
         Módulos en desarrollo por el equipo (loans, novedades, etc.): se
         renderizan aquí según `screen`, siguiendo la misma estructura.
       */}
-      {!["catalog", "admin-stock", "spaces", "profile", "users", "parameters", "news", "notes"].includes(visible) &&
+      {!["catalog", "admin-stock", "spaces", "profile", "users", "parameters", "news", "notes", "admin-dashboard"].includes(visible) &&
         !(visible === "status" && puedePedir) &&
         visible !== "admin-validations" && (
         <div
