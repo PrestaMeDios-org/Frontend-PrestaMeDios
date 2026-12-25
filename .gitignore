@@ -21,3 +21,12 @@ logs/
 /.opencode-skills/
 
 .figma/
+
+# Claves, certificados y copias de la base
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.dump.age
+*.sql.gz
