@@ -39,13 +39,13 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      host: '0.0.0.0',
+      host: 'localhost',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
       watch: { ignored: ['**/.figma/**'] },
     },
     preview: {
-      host: '0.0.0.0',
+      host: 'localhost',
       port: parseInt(process.env.PORT || '8443'),
     },
   }
