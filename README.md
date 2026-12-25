@@ -105,7 +105,7 @@ src/
 └── features/
     ├── auth/                   # sesión, login, registro, cambio de contraseña (USR-01, USR-05)
     ├── users/                  # mi perfil y gestión de usuarios (USR-03, USR-04)
-    ├── config/                 # panel de parámetros globales (GLO-03)
+    ├── config/                 # parámetros globales y días no hábiles (GLO-03)
     ├── notes/                  # anotaciones de los administradores (GLO-05)
     ├── audit/                  # auditoría: movimientos del sistema (USR-08)
     ├── inventory/              # catálogo y control de stock (PRE-01, PRE-02, PRE-12, PRE-14, PRE-19)
@@ -122,7 +122,7 @@ src/
 | --- | --- |
 | `auth` | Login, registro, sesión persistente en la pestaña y cambio obligatorio de contraseña |
 | `users` | Mi perfil; bandeja de aprobación, directorio, alta y edición de cuentas |
-| `config` | Panel de parámetros con control de versión e historial |
+| `config` | Panel de parámetros con control de versión e historial. Pantalla "Días no hábiles" (`dias-no-habiles`), sólo administradores: feriados, asuetos y cierres por año, alta, anulación y, para el Superadministrador, carga anual con vista previa (SPEC-15). `obtenerDiasNoHabiles(sede, desde, hasta)` queda para los calendarios de otras pantallas |
 | `audit` | Pantalla "Auditoría" (`admin-dashboard`), sólo administradores: movimientos del sistema con filtros por fecha, tipo y persona, la sede de la barra superior, "Cargar más" con cursor y "Exportar CSV". Avisa qué módulos todavía no aportan movimientos (SPEC-14 Fase C) |
 | `inventory` | Conectado a la API: catálogo con búsqueda y filtros; para administradores, tabla de stock ordenable (`/admin-stock`) con unidades, estados (mantenimiento, baja), alta, edición y baja lógica. Estudiantes y docentes reciben una vista reducida. Ficha del equipo (`EquipmentDetailModal`) para todos los roles, con un mini-calendario de unidades libres por día (`GET …/equipamiento/{id}/disponibilidad`, un pedido por mes, ventana de 62 días, orientativo). Botón "Agregar al pedido": `CatalogPage` recibe `onAddToCart?: (eq: Equipment) => void` y sólo lo muestra a estudiantes y docentes; `inventory` no importa nada de `loans` y el cableado con el carrito está en `App.tsx` (SPEC-04 D-12). En Control de Stock, cada unidad tiene un botón "Historial" (quién la pidió y cuándo, con "Cargar más") y, al pasar una unidad a mantenimiento o baja con reservas aprobadas futuras, aparece un aviso persistente con las órdenes a resolver (SPEC-04 Fase C, PRE-12, PRE-17) |
 | `spaces` | Calendario conectado a la API: reservas propias, aprobación y bloqueos |

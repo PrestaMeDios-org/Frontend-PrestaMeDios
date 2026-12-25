@@ -43,3 +43,40 @@ export interface DatosSede {
   cierre: string
   correoContacto: string | null
 }
+
+// ─── Días no hábiles (SPEC-15 §5, GLO-03, PRE-06) ─────────────────────────────
+export type TipoDiaNoHabil = "FERIADO" | "ASUETO" | "CIERRE"
+
+/** Un día no hábil de una sede, fines de semana incluidos. */
+export interface DiaNoHabilDTO {
+  fecha: string // "AAAA-MM-DD"
+  motivo: string
+}
+
+export interface DiaNoHabilNuevoDTO {
+  tipo: TipoDiaNoHabil
+  /** Se manda siempre: `null` es "las dos sedes" (PD-02). */
+  sede: Sede | null
+  desde: string
+  hasta: string // inclusive
+  motivo: string
+}
+
+interface PersonaDTO {
+  id: number
+  nombre: string
+  apellido: string
+}
+
+export interface RegistroDTO extends DiaNoHabilNuevoDTO {
+  id: number
+  creado_por: PersonaDTO | null
+  creado_en: string
+  anulado_por: PersonaDTO | null
+  anulado_en: string | null
+}
+
+export interface CargaAnualResultadoDTO {
+  creados: RegistroDTO[]
+  omitidos: DiaNoHabilNuevoDTO[]
+}
