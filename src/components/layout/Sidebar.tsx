@@ -332,6 +332,21 @@ export function Sidebar({
         ),
       },
       {
+        key: "dias-no-habiles",
+        label: "Días no hábiles",
+        icon: (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M3.5 3H12.5C13.33 3 14 3.67 14 4.5V12.5C14 13.33 13.33 14 12.5 14H3.5C2.67 14 2 13.33 2 12.5V4.5C2 3.67 2.67 3 3.5 3ZM2 6.5H14M5.5 1.5V4M10.5 1.5V4M6.5 8.8L9.5 11.8M9.5 8.8L6.5 11.8"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        ),
+      },
+      {
         key: "parameters",
         label: "Parámetros",
         icon: (
@@ -369,7 +384,7 @@ export function Sidebar({
       },
       {
         group: "ADMINISTRACIÓN",
-        items: [fa("admin-stock"), fa("users"), fa("parameters"), fa("notes"), fa("admin-dashboard")],
+        items: [fa("admin-stock"), fa("users"), fa("parameters"), fa("dias-no-habiles"), fa("notes"), fa("admin-dashboard")],
       },
     ],
   }

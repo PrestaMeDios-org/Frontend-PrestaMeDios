@@ -17,6 +17,7 @@ export type Screen =
   | "notes"
   | "profile"
   | "parameters"
+  | "dias-no-habiles"
 export type BehaviorChip =
   | "tardio"
   | "sucio"

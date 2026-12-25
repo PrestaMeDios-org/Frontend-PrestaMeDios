@@ -27,6 +27,7 @@ import { CarritoProvider, useCarrito } from "./features/loans/CarritoContext"
 import { CarritoPanel } from "./features/loans/components/CarritoPanel"
 import { SolicitudForm } from "./features/loans/components/SolicitudForm"
 import { MisSolicitudesPage } from "./features/loans/pages/MisSolicitudesPage"
+import { DiasNoHabilesPage } from "./features/config/pages/DiasNoHabilesPage"
 import { BandejaPage } from "./features/loans/pages/BandejaPage"
 import { useManualDeUso } from "./components/layout/ManualDeUsoModal" // MOMENTÁNEO (SPEC-10, RN-U02): manual de uso
 
@@ -70,12 +71,14 @@ const TITLES: Record<Screen, { title: string; subtitle?: string }> = {
   notes: { title: "Anotaciones", subtitle: "Notas internas" },
   profile: { title: "Mi Perfil", subtitle: "Datos de contacto y contraseña" },
   parameters: { title: "Parámetros Globales", subtitle: "Reglas operativas del laboratorio" },
+  "dias-no-habiles": { title: "Días no hábiles", subtitle: "Feriados, asuetos y cierres del laboratorio" },
 }
 
 /** Pantallas exclusivas de administración (se ocultan del menú del resto). */
 const SOLO_ADMIN: Screen[] = [
   "users",
   "parameters",
+  "dias-no-habiles",
   "admin-dashboard",
   "admin-validations",
   "admin-stock",
@@ -245,6 +248,7 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
       {visible === "profile" && <ProfilePage />}
       {visible === "users" && <UsersPage key={usuarioAAbrir ?? "todos"} abrirId={usuarioAAbrir} />}
       {visible === "parameters" && <ParametersPage />}
+      {visible === "dias-no-habiles" && esAdmin(usuario.rol) && <DiasNoHabilesPage />}
       {visible === "news" && <NewsPage />}
       {visible === "notes" && esAdmin(usuario.rol) && <NotasPage />}
       {visible === "admin-dashboard" && esAdmin(usuario.rol) && (
@@ -260,7 +264,7 @@ function Shell({ dark, onDarkToggle }: { dark: boolean; onDarkToggle: () => void
         Módulos en desarrollo por el equipo (loans, novedades, etc.): se
         renderizan aquí según `screen`, siguiendo la misma estructura.
       */}
-      {!["catalog", "admin-stock", "spaces", "profile", "users", "parameters", "news", "notes", "admin-dashboard"].includes(visible) &&
+      {!["catalog", "admin-stock", "spaces", "profile", "users", "parameters", "news", "notes", "admin-dashboard", "dias-no-habiles"].includes(visible) &&
         !(visible === "status" && puedePedir) &&
         visible !== "admin-validations" && (
         <div
