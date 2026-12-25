@@ -42,6 +42,8 @@ npm run dev                    # http://localhost:8443
 
 El servidor de desarrollo escucha en el puerto **8443**, que es el origen permitido por defecto en el CORS del backend.
 
+Sólo acepta conexiones de la propia computadora (`localhost`), porque un servidor de desarrollo expuesto a la red puede dar acceso a los archivos del equipo. Si hace falta probar desde otro dispositivo, en una red de confianza: `npm run dev -- --host 0.0.0.0` (y agregar ese origen a `CORS_ORIGINS` en el backend).
+
 ### Imagen de producción
 
 `Dockerfile` compila la app y la sirve con nginx (SPEC-11, Fase A). nginx también reenvía `/api/` y `/health` a la API, así que en producción el frontend y la API comparten el dominio y no hace falta CORS.
