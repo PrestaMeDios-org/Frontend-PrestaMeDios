@@ -355,6 +355,7 @@ export function Sidebar({
     ],
     teacher: [
       { group: "RECURSOS", items: common },
+      { group: "MIS ACTIVIDADES", items: roleItems.student }, // USR-06, USR-07: también piden y reservan
       { group: "GESTIÓN", items: roleItems.teacher },
     ],
     admin: [
