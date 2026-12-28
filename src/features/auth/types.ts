@@ -38,7 +38,7 @@ export interface UsuarioDetalleDTO extends UsuarioPublicoDTO {
   aprobado_por_id: number | null
   aprobado_en: string | null
   updated_at: string
-  /** Semáforo de USR-09 (SPEC-13 RN-107); `null` para quien no es estudiante. */
+  /** Semáforo de USR-09 (SPEC-13 RN-107); `null` para los administradores. */
   estado_disciplinario?: "verde" | "amarillo" | "rojo" | null
 }
 

@@ -8,6 +8,7 @@ import {
   puedeAnularFalta,
   puedeSuspender,
   resumenDisciplina,
+  tieneDisciplina,
 } from "./disciplina"
 
 const estado = { semaforo: "amarillo" as const, llamados_pendientes: 1, faltas_vigentes: 0, llamados_por_falta: 3, faltas_para_suspension: 2 }
@@ -108,5 +109,14 @@ describe("textos", () => {
 
   it("etiqueta accesible del semáforo", () => {
     expect(etiquetaSemaforo("rojo")).toBe("Estado disciplinario: rojo (Suspendido)")
+  })
+})
+
+describe("tieneDisciplina (RN-100)", () => {
+  it("alcanza a estudiantes y docentes, no a los administradores", () => {
+    expect(tieneDisciplina("ESTUDIANTE")).toBe(true)
+    expect(tieneDisciplina("DOCENTE")).toBe(true)
+    expect(tieneDisciplina("ADMIN_LOCAL")).toBe(false)
+    expect(tieneDisciplina("SUPERADMIN")).toBe(false)
   })
 })

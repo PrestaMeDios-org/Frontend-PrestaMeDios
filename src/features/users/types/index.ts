@@ -12,7 +12,7 @@ export type { EstadoCuenta, RolUsuario, Sede, UsuarioDetalleDTO, UsuarioResumenD
 /** Semáforo disciplinario (USR-09, SPEC-13 RN-107). */
 export type Semaforo = "verde" | "amarillo" | "rojo"
 
-/** Ítem del directorio con el semáforo (sólo estudiantes; `null` para los demás). */
+/** Ítem del directorio con el semáforo (estudiantes y docentes; `null` para los administradores). */
 export interface UsuarioDirectorioDTO extends UsuarioResumenDTO {
   estado_disciplinario?: Semaforo | null
 }

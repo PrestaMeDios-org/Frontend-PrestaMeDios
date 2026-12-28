@@ -32,6 +32,7 @@ import type {
 import { usePedirTexto } from "../../../components/ui/Dialogo"
 import { DisciplinaPanel } from "../components/DisciplinaPanel"
 import { Semaforo } from "../components/Semaforo"
+import { tieneDisciplina } from "../services/disciplina"
 
 const POR_PAGINA = 20
 const ROLES: RolUsuario[] = ["ESTUDIANTE", "DOCENTE", "ADMIN_LOCAL", "SUPERADMIN"]
@@ -487,7 +488,7 @@ function TablaUsuarios({
                   <Badge label={ESTADO_LABEL[u.estado]} {...colorEstado(C, u.estado)} />
                 </td>
                 <td style={td}>
-                  {/* SPEC-13 RN-107: sólo estudiantes */}
+                  {/* SPEC-13 RN-107: estudiantes y docentes */}
                   {u.estado_disciplinario ? (
                     <Semaforo valor={u.estado_disciplinario} />
                   ) : (
@@ -730,8 +731,8 @@ function EditarUsuario({
           </Button>
         </div>
       </Card>
-      {usuario.rol === "ESTUDIANTE" && (
-        // SPEC-13 §5.7: la ficha del estudiante suma su historial disciplinario (USR-09)
+      {tieneDisciplina(usuario.rol) && (
+        // SPEC-13 §5.7: la ficha de estudiantes y docentes suma el historial disciplinario (USR-09)
         <DisciplinaPanel key={usuario.id} usuarioId={usuario.id} estadoCuenta={usuario.estado} onCambio={onCambioDisciplina} />
       )}
     </>
