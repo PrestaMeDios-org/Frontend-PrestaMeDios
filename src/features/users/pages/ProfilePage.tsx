@@ -11,6 +11,7 @@ import { FOTO_ACCEPT, FOTO_MAX_MB, validarFoto } from "../services/foto"
 import { validarCambioTelefono } from "../services/telefono"
 import { obtenerMiDisciplina, quitarFoto, subirFoto } from "../services/usersApi"
 import { ListasDisciplina, ResumenDisciplina } from "../components/DisciplinaPanel"
+import { tieneDisciplina } from "../services/disciplina"
 import type { DisciplinaPropiaDTO } from "../types"
 import { useConfirmar } from "../../../components/ui/Dialogo"
 
@@ -105,14 +106,14 @@ export function ProfilePage() {
         </div>
       </Card>
 
-      {usuario.rol === "ESTUDIANTE" && <MiDisciplina />}
+      {tieneDisciplina(usuario.rol) && <MiDisciplina />}
 
       <CerrarSesiones />
     </div>
   )
 }
 
-/** "Mi historial disciplinario" del estudiante (USR-09, SPEC-13 §5.7), en sólo lectura. */
+/** "Mi historial disciplinario" de estudiantes y docentes (USR-09, SPEC-13 §5.7), en sólo lectura. */
 function MiDisciplina() {
   const [d, setD] = useState<DisciplinaPropiaDTO | null>(null)
   const [error, setError] = useState<string | null>(null)

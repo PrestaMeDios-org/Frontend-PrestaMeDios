@@ -27,7 +27,7 @@ import type { DisciplinaDTO, DisciplinaPropiaDTO } from "../types"
 import { Semaforo } from "./Semaforo"
 
 /**
- * Ficha disciplinaria de un estudiante para administradores (USR-09, SPEC-13 §5.7):
+ * Ficha disciplinaria de un estudiante o docente para administradores (USR-09, SPEC-13 §5.7):
  * semáforo, registrar y anular llamados y faltas directas (rotura o pérdida), suspensiones y
  * "Suspender" con falta vigente.
  */

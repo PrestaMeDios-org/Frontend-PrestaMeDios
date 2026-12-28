@@ -1,7 +1,7 @@
 // ─── Sanciones (USR-09, SPEC-13 Fase A): textos y reglas de la interfaz ───────
 // La lógica vive en el backend; acá sólo se decide qué mostrar.
 import { ZONA_LAB } from "../../../lib/fechas"
-import type { EstadoCuenta } from "../../auth/types"
+import type { EstadoCuenta, RolUsuario } from "../../auth/types"
 import type {
   EstadoDisciplinarioDTO,
   EstadoLlamado,
@@ -22,6 +22,9 @@ export const ESTADO_LLAMADO_LABEL: Record<EstadoLlamado, string> = {
   en_falta: "En una falta",
   anulado: "Anulado",
 }
+
+/** Estudiantes y docentes pueden recibir sanciones; los administradores, no (RN-100). */
+export const tieneDisciplina = (rol: RolUsuario) => rol === "ESTUDIANTE" || rol === "DOCENTE"
 
 /** Texto accesible del indicador (`aria-label`). */
 export const etiquetaSemaforo = (s: Semaforo) => `Estado disciplinario: ${s} (${SEMAFORO_LABEL[s]})`
