@@ -1,0 +1,22 @@
+# Rutas sensibles: un PR que toque alguna necesita la aprobación de otro integrante.
+# Lo que no figura acá va con la CI en verde y /verify, desde que rija la enmienda
+# 2.0.0 de la Constitución (Docs-PrestaMeDios/AGENTS.md §4.1).
+#
+# - Alcanza con la aprobación de uno. El autor del PR no puede aprobar el suyo.
+# - GitHub lee este archivo de la rama base del PR.
+# - Si dos patrones coinciden, vale el último.
+
+# La CI y este archivo
+/.github/                           @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+
+# Sesión, token y roles
+/src/features/auth/AuthContext.tsx  @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+/src/features/auth/authApi.ts       @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+/src/features/auth/renovacion.ts    @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+/src/features/auth/roles.ts         @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+/src/features/auth/sesion.ts        @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+/src/lib/api.ts                     @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+
+# Producción
+/Dockerfile                         @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
+/nginx.conf                         @Facunique @MatiAraujo @Xesderte @Farvi-1986 @getJota
