@@ -22,10 +22,6 @@ select { -webkit-appearance: none; }
 button { font-family: 'Outfit', sans-serif; }
 input, select { font-family: 'Outfit', sans-serif; }
 
-@keyframes slideInRight {
-  from { transform: translateX(100%); opacity: 0; }
-  to   { transform: translateX(0);    opacity: 1; }
-}
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-4px); }
   to   { opacity: 1; transform: translateY(0); }
