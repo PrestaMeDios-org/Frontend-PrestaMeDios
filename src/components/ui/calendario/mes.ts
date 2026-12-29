@@ -23,11 +23,6 @@ export function sumarDias(iso: string, n: number): string {
   return isoDe(f)
 }
 
-/** Días entre dos fechas ISO, contando ambas (12 → 14 = 3). */
-export function diasInclusive(desde: string, hasta: string): number {
-  return Math.round((fechaDeIso(hasta).getTime() - fechaDeIso(desde).getTime()) / 86_400_000) + 1
-}
-
 /** Celdas del mes con lunes primero: `null` para los huecos antes del día 1. */
 export function celdasDelMes(mes: Date): (string | null)[] {
   const primero = primeroDelMes(mes)
