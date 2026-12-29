@@ -45,37 +45,3 @@ export function SearchInput({
     </div>
   )
 }
-
-// Input atómico genérico con los tokens del tema.
-export function Input({
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-}: {
-  value: string
-  onChange: (v: string) => void
-  placeholder?: string
-  type?: string
-}) {
-  const C = useC()
-  return (
-    <input
-      type={type}
-      value={value}
-      placeholder={placeholder}
-      onChange={(e) => onChange(e.target.value)}
-      style={{
-        width: "100%",
-        padding: "10px 12px",
-        border: `1.5px solid ${C.border}`,
-        borderRadius: 11,
-        fontFamily: "'Outfit',sans-serif",
-        fontSize: 13.5,
-        color: C.text,
-        outline: "none",
-        background: C.card,
-      }}
-    />
-  )
-}
