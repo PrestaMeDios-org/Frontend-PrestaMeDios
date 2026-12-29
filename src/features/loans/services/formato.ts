@@ -1,7 +1,7 @@
 // ─── Presentación de órdenes (SPEC-05 F1.5) ───────────────────────────────────
 
 import { ZONA_LAB } from "../../../lib/fechas"
-import type { EstadoDetalle, EstadoOrden, LineaOrden } from "../types"
+import type { EstadoOrden, LineaOrden } from "../types"
 
 const FECHA_LAB = new Intl.DateTimeFormat("es-AR", {
   timeZone: ZONA_LAB,
@@ -23,16 +23,6 @@ export const ESTADO_ORDEN_LABEL: Record<EstadoOrden, string> = {
   aprobada: "Aprobada",
   rechazada: "Rechazada",
   cancelada: "Cancelada",
-}
-
-export const ESTADO_DETALLE_LABEL: Record<EstadoDetalle, string> = {
-  pendiente: "Pendiente",
-  reservado: "Reservado",
-  entregado: "Entregado",
-  devuelto: "Devuelto",
-  rechazado: "Rechazado",
-  no_retirado: "No retirado",
-  cancelado: "Cancelado",
 }
 
 /** Líneas agrupadas por modelo, en el orden en que aparecen: "2 × Cámara Sony". */

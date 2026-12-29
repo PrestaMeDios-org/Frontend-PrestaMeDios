@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { celdasDelMes, diasInclusive, esFinDeSemana, formatoCorto, mesTieneDias, sumarDias } from "./mes"
+import { celdasDelMes, esFinDeSemana, formatoCorto, mesTieneDias, sumarDias } from "./mes"
 import { horasEntre } from "../SelectorHora"
 
 describe("calendario común (SPEC-10 §4.6)", () => {
@@ -11,8 +11,7 @@ describe("calendario común (SPEC-10 §4.6)", () => {
     expect(celdas.at(-1)).toBe("2026-11-30")
   })
 
-  it("cuenta días incluyendo los dos extremos y suma días cruzando meses", () => {
-    expect(diasInclusive("2026-11-16", "2026-11-19")).toBe(4)
+  it("suma días cruzando meses", () => {
     expect(sumarDias("2026-11-30", 1)).toBe("2026-12-01")
   })
 

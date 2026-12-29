@@ -52,17 +52,6 @@ export const Ico = {
       />
     </svg>
   ),
-  back: (
-    <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-      <path
-        d="M8.5 2.5L4.5 6.5L8.5 10.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  ),
   search: (
     <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
       <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" strokeWidth="1.5" />
@@ -107,35 +96,6 @@ export const Ico = {
         d="M2 4H14M2 8H14M2 12H14"
         stroke="currentColor"
         strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-  user: (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-      <circle cx="8" cy="5.5" r="3" stroke="currentColor" strokeWidth="1.4" />
-      <path
-        d="M2 14C2 11.2 4.7 9 8 9S14 11.2 14 14"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  ),
-  kebab: (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-      <circle cx="7" cy="3" r="1.2" fill="currentColor" />
-      <circle cx="7" cy="7" r="1.2" fill="currentColor" />
-      <circle cx="7" cy="11" r="1.2" fill="currentColor" />
-    </svg>
-  ),
-  cancel: (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-      <circle cx="6" cy="6" r="5" stroke="currentColor" strokeWidth="1.3" />
-      <path
-        d="M3.5 6H8.5"
-        stroke="currentColor"
-        strokeWidth="1.3"
         strokeLinecap="round"
       />
     </svg>
