@@ -3,9 +3,7 @@ import { useContext, createContext } from "react"
 // ─── Theme ────────────────────────────────────────────────────────────────────
 export const C_LIGHT = {
   crimson: "#8B1A2F",
-  crimsonDark: "#6B1323",
   crimsonLight: "#F4E8EB",
-  crimsonMid: "#C13B56",
   text: "#1A1A1A",
   textMuted: "#6E6E73",
   textFaint: "#9A9A9F",
@@ -33,9 +31,7 @@ export const C_LIGHT = {
 }
 export const C_DARK = {
   crimson: "#D4536E",
-  crimsonDark: "#8B1A2F",
   crimsonLight: "#3D1218",
-  crimsonMid: "#D4536E",
   text: "#EEECEA",
   textMuted: "#9A9A9F",
   textFaint: "#5A5A60",
