@@ -65,19 +65,3 @@ export function StatusBadge({
     />
   )
 }
-
-export function LoanBadge({ status }: { status: string }) {
-  const C = useC()
-  const m: Record<string, [string, string, string]> = {
-    pending: [C.pending, C.pendingBg, "Pendiente"],
-    approved: [C.available, C.availableBg, "Aprobado"],
-    returned: [C.textMuted, C.bg, "Devuelto"],
-    rejected: [C.occupied, C.occupiedBg, "Rechazado"],
-    ready: [C.available, C.availableBg, "Listo p/retirar"],
-    delivered: [C.mine, C.mineBg, "Entregado"],
-    demorado: [C.occupied, C.occupiedBg, "⚠ Demorado"],
-    cancelled: [C.textMuted, C.bg, "Cancelado"],
-  }
-  const [color, bg, label] = m[status] ?? [C.textMuted, C.bg, status]
-  return <Badge label={label} color={color} bg={bg} />
-}
