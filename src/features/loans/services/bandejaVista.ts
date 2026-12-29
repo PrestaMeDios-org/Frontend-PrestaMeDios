@@ -92,8 +92,6 @@ export function inicialesDe(nombre: string): string {
 }
 
 const FECHA_CORTA = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA_LAB, day: "numeric", month: "short", year: "numeric" })
-const HORA = new Intl.DateTimeFormat("es-AR", { timeZone: ZONA_LAB, hour: "2-digit", minute: "2-digit", hour12: false })
 
-/** "18 nov 2026" y "10:00", en la zona del laboratorio. */
+/** "18 nov 2026", en la zona del laboratorio. */
 export const fechaCorta = (f: Date) => FECHA_CORTA.format(f).replace(/ de /g, " ").replace(".", "")
-export const horaLab = (f: Date) => HORA.format(f)
